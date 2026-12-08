@@ -613,7 +613,9 @@ class Simple_Search{
    return $wordin2;
   }
   if ($input_simple == 'iast') {
-   // transcoder files use 'roman' instead of 'iast' 
+   // transcoder files use 'roman' instead of 'iast'
+   // v1.2 M4 (Fix E2): case-fold IAST so capitalized words (e.g. Śiva, Ṛgveda) transcode.
+   $wordin = mb_strtolower($wordin, 'UTF-8');
    $wordin1 = transcoder_processString($wordin,'roman','slp1');
    $wordin2 = $this->clean_slp1($wordin1);
    return $wordin2;
