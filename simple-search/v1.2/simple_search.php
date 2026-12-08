@@ -102,6 +102,25 @@ class Simple_Search{
   spelling assumption of $keyin00.  The values can be 'default' or
   or slp1, deva, iast,hk,itrans
  */
+ public function folknorm($s) {
+  // v1.2 M3 (Fix F): normalize common folk-ASCII spellings to SLP1.
+  $map = array(
+   'sh' => 'S', 'ch' => 'c', 'ph' => 'P', 'bh' => 'B',
+   'dh' => 'D', 'th' => 'T', 'kh' => 'K', 'gh' => 'G', 'jh' => 'J',
+   'aa' => 'A', 'ee' => 'I', 'oo' => 'U',
+  );
+  return strtr((string)$s, $map);
+ }
+ public function phonotactic_ok($slp1) {
+  // v1.2 M3 (Fix C): reject impossible 3+ identical-letter runs and MM/HH.
+  if (preg_match('/(.)\1\1/', (string)$slp1)) {
+   return false;
+  }
+  if (strpos((string)$slp1, 'MM') !== false || strpos((string)$slp1, 'HH') !== false) {
+   return false;
+  }
+  return true;
+ }
  public function __construct($keyin00,$input00,$dict) {
   $this->dbg = false;
   // v1.2 M1 (Fix E1): NFC normalize input so decomposed IAST/Devanagari
@@ -135,6 +154,12 @@ class Simple_Search{
   $keyin0 = $this->convert_nonascii($keyin00);
   dbgprint($this->dbg,"Simple_construct: keyin00 = $keyin00, keyin0 = $keyin0\n");
   $alternates0 = [$keyin0];
+  if ($this->input_simple == 'default') {
+   $folk = $this->folknorm($keyin0);
+   if ($folk !== $keyin0 && !in_array($folk, $alternates0, true)) {
+    $alternates0[] = $folk;
+   }
+  }
   $normkey = $this->dalnorm->normalize($keyin0);
   if (!in_array($normkey,$alternates0)) {
    $alternates0[] = $normkey;
@@ -150,6 +175,12 @@ class Simple_Search{
    // Keep track of unknown prefixes in $badprefs array
    $this->badprefs = [];
    $this->doVariant("",$keyin);
+  }
+  // v1.2 M3 (Fix C): phonotactic pruning of impossible SLP1 sequences
+  foreach (array_keys($this->searchdict) as $cand_k) {
+   if (!$this->phonotactic_ok($cand_k)) {
+    unset($this->searchdict[$cand_k]);
+   }
   }
   if (count($this->searchdict) == 0) {  // number of keys in searchdict
    // add grammar variants to searchdict.
