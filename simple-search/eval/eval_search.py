@@ -29,7 +29,7 @@ Usage:
   python eval_search.py --live          # scores the live API (needs network)
   python eval_search.py --k 5 --gold gold.tsv --fixtures fixtures.json
 """
-import argparse, json, os, sys, urllib.parse, urllib.request
+import argparse, json, math, os, sys, urllib.parse, urllib.request
 sys.stdout.reconfigure(encoding='utf-8')
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -99,12 +99,14 @@ def main():
             rank, rr = (0, 1.0 if correct else 0.0)
             p1 = 1.0 if correct else 0.0
             rec = 1.0 if correct else 0.0
+            ndcg = 1.0 if correct else 0.0
         else:
             rank = rank_of(row['intended'], dh)
             rr = (1.0 / rank) if rank else 0.0
             p1 = 1.0 if rank == 1 else 0.0
             rec = 1.0 if (rank and rank <= a.k) else 0.0
-        rec_row = {'n': n, 'rr': rr, 'p1': p1, 'rec': rec}
+            ndcg = (1.0 / math.log2(rank + 1)) if (rank and rank <= a.k) else 0.0
+        rec_row = {'n': n, 'rr': rr, 'p1': p1, 'rec': rec, 'ndcg': ndcg}
         if row['expect'] == 'aspirational':
             buckets['aspirational'].append(rec_row)
         else:
@@ -119,9 +121,10 @@ def main():
         if not rs:
             return
         k = len(rs)
-        print('%-9s n=%-3d  P@1=%.2f  recall@%d=%.2f  MRR=%.3f  mean#results=%.2f' % (
+        print('%-9s n=%-3d  P@1=%.2f  recall@%d=%.2f  MRR=%.3f  NDCG@%d=%.3f  mean#results=%.2f' % (
             name, k, sum(r['p1'] for r in rs) / k, a.k,
             sum(r['rec'] for r in rs) / k, sum(r['rr'] for r in rs) / k,
+            a.k, sum(r['ndcg'] for r in rs) / k,
             sum(r['n'] for r in rs) / k))
     print('-' * 64)
     print('source: %s' % ('LIVE API' if a.live else 'fixtures.json'))
