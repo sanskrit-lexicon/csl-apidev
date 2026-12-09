@@ -1,5 +1,6 @@
 """Schema and coverage validator for simple-search/eval/gold.tsv and fixtures.json."""
 
+import argparse
 import json
 import os
 import sys
@@ -14,6 +15,10 @@ VALID_EXPECTS = {"", "aspirational", "gate"}
 
 
 def main() -> int:
+    ap = argparse.ArgumentParser(description="Validate simple-search gold.tsv and fixtures.json.")
+    ap.add_argument("--strict", action="store_true", help="Fail if any gate row lacks a fixture.")
+    args = ap.parse_args()
+
     errors = 0
     if not os.path.isfile(GOLD_PATH):
         print(f"ERROR: missing {GOLD_PATH}", file=sys.stderr)
@@ -65,6 +70,9 @@ def main() -> int:
 
     if gate_rows == 0 or covered_gate_rows == 0:
         print("ERROR: no covered gate rows found in gold.tsv + fixtures.json", file=sys.stderr)
+        errors += 1
+    if args.strict and covered_gate_rows < gate_rows:
+        print(f"ERROR: --strict: {gate_rows - covered_gate_rows} gate row(s) missing fixtures", file=sys.stderr)
         errors += 1
 
     print(

@@ -142,11 +142,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: "8.2"
+          extensions: sqlite3
+          coverage: none
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - run: python tools/eval_data_check.py
-      - run: python simple-search/eval/eval_search.py
+      - run: python tools/eval_data_check.py --strict
+      - run: python simple-search/eval/eval_search.py --min-p1 0.95 --min-p5 0.80 --min-mrr 0.95 --min-ndcg 0.95
+      - run: python simple-search/eval/eval_search.py --local-php --min-p1 0.95 --min-p5 0.80 --min-mrr 0.95 --min-ndcg 0.95
 
   static-lint:
     name: Static lint (JS, XML, JSON, Shell)

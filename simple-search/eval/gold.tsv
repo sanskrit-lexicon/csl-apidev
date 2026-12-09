@@ -51,7 +51,10 @@ guru	default	mw	guru	exact
 manas	iast	mw	manas	precise -> 1
 sana	iast	mw	sana	precise -> 1
 kara	iast	mw	kara	precise -> 1
-saMskfta	iast	mw	saMskfta	precise -> 1
+saṃskṛta	iast	mw	saMskfta	precise IAST -> 1
+saMskfta	slp1	mw	saMskfta	precise SLP1 -> 1
+Dharma	iast	mw	Darma	mixed-case IAST case-fold
+Kṛṣṇa	iast	mw	kfzRa	mixed-case IAST case-fold
 kṛṣṇa	iast	mw	kfzRa	precise IAST diacritics, live-only
 viṣṇu	iast	mw	vizRu	precise IAST diacritics, live-only
 dharma	iast	mw	Darma	precise, live-only
@@ -69,3 +72,11 @@ giri	default	mw	giri	M3 tripwire: folknorm ri->f must be onset-anchored; medial 
 # --- zero-result ---
 xqzqxq	default	mw		zero-result (nonsense)
 zzqzz	default	mw		zero-result (nonsense), live-only
+qqqqq	default	mw		zero-result (nonsense)
+
+# --- cross-dictionary slice (pw, ap90, cae) ---
+agni	default	pw	agni	cross-dict PW exact
+dharma	iast	pw	Darma	cross-dict PW IAST
+veda	default	ap90	veda	cross-dict AP90 exact
+kṛṣṇa	iast	ap90	kfzRa	cross-dict AP90 IAST
+yoga	default	cae	yoga	cross-dict CAE exact
