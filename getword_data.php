@@ -27,26 +27,30 @@ class Getword_data {
  public $matches, $basicOption;
  public $xmlmatches;
  //public $basicdisplaydbg;
- public function __construct($basicOption = true, ?Parm $parms = null, $dal = null) {
+ public function __construct($basicOption = true, ?Parm $parms = null, $dal = null, ?array $prefetchedXmlMatches = null) {
  $dbg=false;
  $getParms = ($parms !== null) ? $parms : new Parm();
  $this->basicOption = $basicOption;
  $dict = $getParms->dict;
- $ownsDal = ($dal === null);
- if ($ownsDal) {
-  $dal = new Dal($dict);
- }
  $key = $getParms->key;
+ if ($prefetchedXmlMatches !== null) {
+  $xmlmatches = $prefetchedXmlMatches;
+ } else {
+  $ownsDal = ($dal === null);
+  if ($ownsDal) {
+   $dal = new Dal($dict);
+  }
   // xmlmatches is array of records rec, where
   // rec is array with 3 items:
   //  0: key0  the headword of the record (usu. but not always same as key)
   //  1: lnum0 The Cologne id
   //  2: data:  xml string from xxx.xml
- $xmlmatches = $dal->get1_mwalt($key); 
- $this->xmlmatches = $xmlmatches;
- if ($ownsDal) {
-  $dal->close();
+  $xmlmatches = $dal->get1_mwalt($key);
+  if ($ownsDal) {
+   $dal->close();
+  }
  }
+ $this->xmlmatches = $xmlmatches;
 
   $xmldata = [];
   for ($i=0;$i<count($xmlmatches);$i++) {

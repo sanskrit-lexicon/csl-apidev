@@ -52,10 +52,23 @@ function getword_batch_call() {
 
  $batchDal = new Dal($baseParms->dict);
 
+ $parmsList = array();
+ $slp1Keys = array();
+ foreach ($keys as $key) {
+  $p = $baseParms->withKey($key);
+  $parmsList[$key] = $p;
+  if (!$p->keyMissing && $p->key !== '') {
+   $slp1Keys[] = $p->key;
+  }
+ }
+ $prefetchedBySlp1 = $batchDal->get1_mwalt_batch($slp1Keys);
+
  $results = array();
  foreach ($keys as $key) {
   try {
-   $temp = new GetwordClass(true, $baseParms->withKey($key), $batchDal);
+   $p = $parmsList[$key];
+   $prefetched = (!$p->keyMissing && isset($prefetchedBySlp1[$p->key])) ? $prefetchedBySlp1[$p->key] : null;
+   $temp = new GetwordClass(true, $p, $batchDal, $prefetched);
    $results[] = array(
     'key' => $key,
     'status' => $temp->status ? 200 : 404,
