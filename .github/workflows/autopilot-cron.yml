@@ -1,0 +1,48 @@
+name: Autopilot Cron
+
+# Scheduled daily autopilot running deterministic health, parity, and twin checks
+# on main so drift, broken transcoder tables, or eval regressions are caught
+# without waiting for a manual PR.
+
+on:
+  schedule:
+    - cron: "15 4 * * *" # 04:15 UTC daily
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  autopilot:
+    name: Daily autopilot checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: sanskrit-lexicon/csl-websanlexicon
+          ref: main
+          path: websan
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: "8.2"
+          extensions: sqlite3
+          coverage: none
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Endpoint contract & transcoder parity
+        run: |
+          php tools/endpoint_contract_check.php
+          php tools/compile_transcoders.php --check
+          php tools/transcoder_parity_check.php
+
+      - name: Simple-Search eval & data gate
+        run: |
+          python tools/eval_data_check.py
+          python simple-search/eval/eval_search.py --json > /dev/null
+
+      - name: Guarded twin parity (apidev <-> websanlexicon)
+        run: |
+          python tools/sync_twins_to_websanlexicon.py --websan-dir websan --check
