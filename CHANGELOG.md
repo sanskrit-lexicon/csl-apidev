@@ -1,4 +1,4 @@
-_Created: 12-06-2026 · Last updated: 18-11-2026_
+_Created: 12-06-2026 · Last updated: 09-12-2026_
 
 # Changelog
 
@@ -8,6 +8,12 @@ Dates are UTC+3 (project local).
 
 ## [Unreleased]
 <!-- entries land in changelog_queue/ -- appended via tools/changelog_queue_consume.py, consumed by cut_release.py at release-cut (H3355); direct bullets here are hook-blocked -->
+
+- **Decoupled `Parm` / `$_REQUEST` from `GetwordClass` and `Getword_data` (PR #215):** added `Parm::withKey($key)` in `parm.php`, optional `?Parm $parms = null` on `GetwordClass` / `Getword_data`, and updated `getword_batch.php` to clone `Parm` per key without mutating `$_REQUEST`.
+- **Precompiled `utilities/transcoder.php` XML tables (PR #216):** added `tools/compile_transcoders.php` (`utilities/transcoder/cache/*.php` for OPcache sharing, `--check` CI mode), `tools/transcoder_parity_check.php`, and the `transcoder-check` CI job in `.github/workflows/ci.yml`, with `filemtime`-guarded fallback to XML.
+- **SQLite read-only pragmas and `Dal` reuse in `getword_batch.php` (PR #198):** added read-only SQLite pragmas in `dal.php` / `dalglobClass.php` and reused a single `Dal` handle across keys in `getword_batch.php`.
+- **Architecture refactor plan, risk matrix, and post-pull smoke check (PR #207, PR #217):** added `doc/ARCHITECTURE_REFACTOR_PLAN.md` and `tools/post_pull_smoke.py`.
+- **`eval_search.py --json` output flag (PR #210):** added machine-readable JSON summary output alongside `--bootstrap`, `P@k`, and `F1@k`.
 
 ## [0.4.4] - 2026-11-18
 

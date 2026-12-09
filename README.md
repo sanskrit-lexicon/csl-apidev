@@ -40,6 +40,7 @@ API endpoint docs live in [`doc/`](https://github.com/sanskrit-lexicon/csl-apide
   dictionary entries, e.g. `/MW/bAQa` or `/MW/144239`
   ([COLOGNE#249](https://github.com/sanskrit-lexicon/COLOGNE/issues/249)); the HTML and
   collision-safe-routing face of the Salt permalink.
+- [Architecture refactor plan](https://github.com/sanskrit-lexicon/csl-apidev/blob/main/doc/ARCHITECTURE_REFACTOR_PLAN.md) — `Parm::withKey()` batch decoupling, precompiled transcoder PHP arrays (`tools/compile_transcoders.php`, `tools/transcoder_parity_check.php`), risk/rollout matrix, and post-pull smoke check (`tools/post_pull_smoke.py`).
 - **Unified web interface** ([`app/`](https://github.com/sanskrit-lexicon/csl-apidev/blob/main/app/README.md)) —
   the redesigned front end that consolidates the classic Basic / List / Advanced /
   Mobile / Simple pages into one responsive search, plus a catalogue homepage and
