@@ -44,11 +44,25 @@ function transcoder_fsm($from,$to) {
   return;
  }
  $mtime = filemtime($filein);
+ $safe = preg_replace('/[^A-Za-z0-9_]/', '', $fromto);
+ $compiled = $transcoder_dir . "/cache/" . $safe . ".php";
+ if ($safe !== '' && file_exists($compiled) && filemtime($compiled) >= $mtime) {
+  $fsm = include $compiled;
+  if (is_array($fsm) && isset($fsm['fsm']) && isset($fsm['states'])) {
+   $transcoder_fsmarr[$fromto] = $fsm;
+   return;
+  }
+ }
  $fsm = transcoder_fsm_cache_get($fromto,$mtime);
  if ($fsm !== false) {
   $transcoder_fsmarr[$fromto]=$fsm;
   return;
  }
+ $fsm = transcoder_parse_xml($filein, $fromto);
+ $transcoder_fsmarr[$fromto]=$fsm;
+ transcoder_fsm_cache_set($fromto,$mtime,$fsm);
+}
+function transcoder_parse_xml($filein, $fromto) {
  // The php routine simplexml_load_file  parses the xml file.
  // It was discovered that unicode values expressed as html entities
  // '&#xHHHH;' are converted to unicode!
@@ -140,8 +154,7 @@ function transcoder_fsm($from,$to) {
    }
   }
  $fsm['states']=$states;
- $transcoder_fsmarr[$fromto]=$fsm;
- transcoder_fsm_cache_set($fromto,$mtime,$fsm);
+ return $fsm;
 }
 function transcoder_fsm_cache_key($fromto) {
  // $fromto is always one of the small fixed set of language-pair codes
