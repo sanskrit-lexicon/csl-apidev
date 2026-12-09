@@ -15,6 +15,7 @@ if (isset($_GET['callback'])) {
  header('content-type: application/json; charset=utf-8');
 }
 header("Access-Control-Allow-Origin: *");
+header('Cache-Control: public, max-age=3600, stale-while-revalidate=86400');
 require_once("getwordClass.php");
 require_once(__DIR__ . '/jsonp_callback_guard.php');
 function getwordCall() {
