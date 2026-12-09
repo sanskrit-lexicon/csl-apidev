@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /scans/awork/apidev/app/
+Allow: /scans/awork/apidev/listview.php
+Allow: /scans/awork/apidev/simple-search/
+Disallow: /scans/awork/apidev/getword.php
+Disallow: /scans/awork/apidev/getword_batch.php
+Disallow: /scans/awork/apidev/getword_xml.php
+Disallow: /scans/awork/apidev/getsuggest.php
+Disallow: /scans/awork/apidev/api0/
+Disallow: /scans/awork/apidev/api1/
