@@ -29,7 +29,7 @@ Usage:
   python eval_search.py --live          # scores the live API (needs network)
   python eval_search.py --k 5 --gold gold.tsv --fixtures fixtures.json
 """
-import argparse, json, math, os, sys, urllib.parse, urllib.request
+import argparse, json, math, os, random, sys, urllib.parse, urllib.request
 sys.stdout.reconfigure(encoding='utf-8')
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -75,6 +75,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--live', action='store_true', help='hit the live API')
     ap.add_argument('--k', type=int, default=5)
+    ap.add_argument('--bootstrap', type=int, default=0,
+                    help='if > 0, print 95%% bootstrap CIs with N resamples')
     ap.add_argument('--gold', default=os.path.join(HERE, 'gold.tsv'))
     ap.add_argument('--fixtures', default=os.path.join(HERE, 'fixtures.json'))
     a = ap.parse_args()
@@ -129,6 +131,17 @@ def main():
             a.k, sum(r['rec'] for r in rs) / k, a.k, sum(r['f1_k'] for r in rs) / k,
             sum(r['rr'] for r in rs) / k, a.k, sum(r['ndcg'] for r in rs) / k,
             sum(r['n'] for r in rs) / k))
+        if a.bootstrap > 0 and k > 1:
+            rng = random.Random(42)
+            mrrs, ndcgs = [], []
+            for _ in range(a.bootstrap):
+                samp = [rs[rng.randrange(k)] for _ in range(k)]
+                mrrs.append(sum(r['rr'] for r in samp) / k)
+                ndcgs.append(sum(r['ndcg'] for r in samp) / k)
+            mrrs.sort(); ndcgs.sort()
+            lo = int(0.025 * a.bootstrap); hi = min(a.bootstrap - 1, int(0.975 * a.bootstrap))
+            print('  95%% CI (N=%d): MRR=[%.3f, %.3f]  NDCG@%d=[%.3f, %.3f]' % (
+                a.bootstrap, mrrs[lo], mrrs[hi], a.k, ndcgs[lo], ndcgs[hi]))
     print('-' * 64)
     print('source: %s' % ('LIVE API' if a.live else 'fixtures.json'))
     summ('ALL', buckets['all'])
