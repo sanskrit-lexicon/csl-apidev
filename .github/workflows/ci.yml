@@ -82,7 +82,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          fetch-depth: 50
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
@@ -90,7 +90,13 @@ jobs:
       - name: Ruff (hard gate on PR-changed Python files)
         if: github.event_name == 'pull_request'
         run: |
-          changed=$(git diff --name-only --diff-filter=AM "origin/${{ github.base_ref }}...HEAD" -- '*.py')
+          git fetch --no-tags --depth=50 origin "${{ github.base_ref }}"
+          base_sha=$(git merge-base "origin/${{ github.base_ref }}" HEAD 2>/dev/null || true)
+          if [ -z "$base_sha" ]; then
+            git fetch --unshallow origin || true
+            base_sha=$(git merge-base "origin/${{ github.base_ref }}" HEAD 2>/dev/null || echo "origin/${{ github.base_ref }}")
+          fi
+          changed=$(git diff --name-only --diff-filter=AM "${base_sha}...HEAD" -- '*.py')
           if [ -n "$changed" ]; then
             echo "$changed" | xargs ruff check
           else
@@ -148,7 +154,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          fetch-depth: 50
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: "20"
@@ -179,7 +185,13 @@ jobs:
       - name: ShellCheck (hard gate on PR-changed shell scripts)
         if: github.event_name == 'pull_request'
         run: |
-          changed=$(git diff --name-only --diff-filter=AM "origin/${{ github.base_ref }}...HEAD" -- '*.sh')
+          git fetch --no-tags --depth=50 origin "${{ github.base_ref }}"
+          base_sha=$(git merge-base "origin/${{ github.base_ref }}" HEAD 2>/dev/null || true)
+          if [ -z "$base_sha" ]; then
+            git fetch --unshallow origin || true
+            base_sha=$(git merge-base "origin/${{ github.base_ref }}" HEAD 2>/dev/null || echo "origin/${{ github.base_ref }}")
+          fi
+          changed=$(git diff --name-only --diff-filter=AM "${base_sha}...HEAD" -- '*.sh')
           if [ -n "$changed" ]; then
             echo "$changed" | xargs shellcheck
           else
