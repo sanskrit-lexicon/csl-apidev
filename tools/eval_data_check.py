@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Schema and coverage validator for simple-search/eval/gold.tsv and fixtures.json."""
 
 import json
