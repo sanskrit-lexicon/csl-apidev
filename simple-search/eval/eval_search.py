@@ -77,6 +77,7 @@ def main():
     ap.add_argument('--k', type=int, default=5)
     ap.add_argument('--bootstrap', type=int, default=0,
                     help='if > 0, print 95%% bootstrap CIs with N resamples')
+    ap.add_argument('--json', action='store_true', help='emit machine-readable JSON summary')
     ap.add_argument('--gold', default=os.path.join(HERE, 'gold.tsv'))
     ap.add_argument('--fixtures', default=os.path.join(HERE, 'fixtures.json'))
     a = ap.parse_args()
@@ -122,33 +123,48 @@ def main():
               (row['query'], row['input'], n,
                (str(rank) if rank else '-'), rr, row['note'], tag))
 
+    summary = {}
     def summ(name, rs):
         if not rs:
             return
         k = len(rs)
-        print('%-9s n=%-3d  P@1=%.2f  P@%d=%.2f  R@%d=%.2f  F1@%d=%.2f  MRR=%.3f  NDCG@%d=%.3f  mean#results=%.2f' % (
-            name, k, sum(r['p1'] for r in rs) / k, a.k, sum(r['prec_k'] for r in rs) / k,
-            a.k, sum(r['rec'] for r in rs) / k, a.k, sum(r['f1_k'] for r in rs) / k,
-            sum(r['rr'] for r in rs) / k, a.k, sum(r['ndcg'] for r in rs) / k,
-            sum(r['n'] for r in rs) / k))
-        if a.bootstrap > 0 and k > 1:
-            rng = random.Random(42)
-            mrrs, ndcgs = [], []
-            for _ in range(a.bootstrap):
-                samp = [rs[rng.randrange(k)] for _ in range(k)]
-                mrrs.append(sum(r['rr'] for r in samp) / k)
-                ndcgs.append(sum(r['ndcg'] for r in samp) / k)
-            mrrs.sort(); ndcgs.sort()
-            lo = int(0.025 * a.bootstrap); hi = min(a.bootstrap - 1, int(0.975 * a.bootstrap))
-            print('  95%% CI (N=%d): MRR=[%.3f, %.3f]  NDCG@%d=[%.3f, %.3f]' % (
-                a.bootstrap, mrrs[lo], mrrs[hi], a.k, ndcgs[lo], ndcgs[hi]))
-    print('-' * 64)
-    print('source: %s' % ('LIVE API' if a.live else 'fixtures.json'))
+        summary[name] = {
+            'n': k,
+            'p_at_1': round(sum(r['p1'] for r in rs) / k, 4),
+            'p_at_k': round(sum(r['prec_k'] for r in rs) / k, 4),
+            'recall_at_k': round(sum(r['rec'] for r in rs) / k, 4),
+            'f1_at_k': round(sum(r['f1_k'] for r in rs) / k, 4),
+            'mrr': round(sum(r['rr'] for r in rs) / k, 4),
+            'ndcg_at_k': round(sum(r['ndcg'] for r in rs) / k, 4),
+            'mean_results': round(sum(r['n'] for r in rs) / k, 4),
+        }
+        if not a.json:
+            print('%-9s n=%-3d  P@1=%.2f  P@%d=%.2f  R@%d=%.2f  F1@%d=%.2f  MRR=%.3f  NDCG@%d=%.3f  mean#results=%.2f' % (
+                name, k, summary[name]['p_at_1'], a.k, summary[name]['p_at_k'],
+                a.k, summary[name]['recall_at_k'], a.k, summary[name]['f1_at_k'],
+                summary[name]['mrr'], a.k, summary[name]['ndcg_at_k'],
+                summary[name]['mean_results']))
+            if a.bootstrap > 0 and k > 1:
+                rng = random.Random(42)
+                mrrs, ndcgs = [], []
+                for _ in range(a.bootstrap):
+                    samp = [rs[rng.randrange(k)] for _ in range(k)]
+                    mrrs.append(sum(r['rr'] for r in samp) / k)
+                    ndcgs.append(sum(r['ndcg'] for r in samp) / k)
+                mrrs.sort(); ndcgs.sort()
+                lo = int(0.025 * a.bootstrap); hi = min(a.bootstrap - 1, int(0.975 * a.bootstrap))
+                print('  95%% CI (N=%d): MRR=[%.3f, %.3f]  NDCG@%d=[%.3f, %.3f]' % (
+                    a.bootstrap, mrrs[lo], mrrs[hi], a.k, ndcgs[lo], ndcgs[hi]))
+    if not a.json:
+        print('-' * 64)
+        print('source: %s' % ('LIVE API' if a.live else 'fixtures.json'))
     summ('ALL', buckets['all'])
     summ('default', buckets['default'])
     summ('precise', buckets['precise'])
     summ('aspirational', buckets['aspirational'])
-    if buckets['aspirational']:
+    if a.json:
+        print(json.dumps({'source': 'LIVE API' if a.live else 'fixtures.json', 'k': a.k, 'buckets': summary}, indent=2))
+    elif buckets['aspirational']:
         print('(aspirational rows are DESIGNED to miss under v1.1/v1.2 as')
         print(' specified -- excluded from the ALL/default/precise gate above;')
         print(' see the "expect" column in gold.tsv and eval/readme.md.)')
