@@ -50,10 +50,12 @@ function getword_batch_call() {
  // sample/dalglob1.php already uses for the same reason).
  $baseParms->dispcss = 'no';
 
+ $batchDal = new Dal($baseParms->dict);
+
  $results = array();
  foreach ($keys as $key) {
   try {
-   $temp = new GetwordClass(true, $baseParms->withKey($key));
+   $temp = new GetwordClass(true, $baseParms->withKey($key), $batchDal);
    $results[] = array(
     'key' => $key,
     'status' => $temp->status ? 200 : 404,
@@ -71,6 +73,7 @@ function getword_batch_call() {
    );
   }
  }
+ $batchDal->close();
 
  echo json_encode($results);
 }
