@@ -164,7 +164,7 @@ for($ikey=0;$ikey<count($keysin);$ikey++) {
   $maxlen = max(strlen($u_slp1), strlen($c_slp1), 1);
   $dist = levenshtein(substr($u_slp1, 0, 255), substr($c_slp1, 0, 255));
   $ans1['score'] = round(max(0.0, 1.0 - ($dist / $maxlen)), 4);
-  if (!$ans1['user_key_flag'] && $ans1['score'] < 0.45) {
+  if (!$ans1['user_key_flag'] && $ans1['score'] < 0.55) {
    continue; // hard-drop low-confidence candidates
   }
   
