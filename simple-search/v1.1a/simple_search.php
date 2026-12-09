@@ -23,7 +23,7 @@ require_once('dalnorm.php');
 
 class Simple_Search{
 
- public $transitionTable_default = [  _def
+ public $transitionTable_default = [
    // The spellings are in slp1, but they are to applied when
    // the user input spelling is default
    ["r","f","F","ri","ar","ru","rI","R","RI"],
