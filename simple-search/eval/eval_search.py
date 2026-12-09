@@ -99,14 +99,17 @@ def main():
             rank, rr = (0, 1.0 if correct else 0.0)
             p1 = 1.0 if correct else 0.0
             rec = 1.0 if correct else 0.0
+            prec_k = 1.0 if correct else 0.0
             ndcg = 1.0 if correct else 0.0
         else:
             rank = rank_of(row['intended'], dh)
             rr = (1.0 / rank) if rank else 0.0
             p1 = 1.0 if rank == 1 else 0.0
             rec = 1.0 if (rank and rank <= a.k) else 0.0
+            prec_k = (1.0 / min(n, a.k)) if (rank and rank <= a.k and n > 0) else 0.0
             ndcg = (1.0 / math.log2(rank + 1)) if (rank and rank <= a.k) else 0.0
-        rec_row = {'n': n, 'rr': rr, 'p1': p1, 'rec': rec, 'ndcg': ndcg}
+        f1_k = (2.0 * prec_k * rec / (prec_k + rec)) if (prec_k + rec) > 0 else 0.0
+        rec_row = {'n': n, 'rr': rr, 'p1': p1, 'rec': rec, 'prec_k': prec_k, 'f1_k': f1_k, 'ndcg': ndcg}
         if row['expect'] == 'aspirational':
             buckets['aspirational'].append(rec_row)
         else:
@@ -121,10 +124,10 @@ def main():
         if not rs:
             return
         k = len(rs)
-        print('%-9s n=%-3d  P@1=%.2f  recall@%d=%.2f  MRR=%.3f  NDCG@%d=%.3f  mean#results=%.2f' % (
-            name, k, sum(r['p1'] for r in rs) / k, a.k,
-            sum(r['rec'] for r in rs) / k, sum(r['rr'] for r in rs) / k,
-            a.k, sum(r['ndcg'] for r in rs) / k,
+        print('%-9s n=%-3d  P@1=%.2f  P@%d=%.2f  R@%d=%.2f  F1@%d=%.2f  MRR=%.3f  NDCG@%d=%.3f  mean#results=%.2f' % (
+            name, k, sum(r['p1'] for r in rs) / k, a.k, sum(r['prec_k'] for r in rs) / k,
+            a.k, sum(r['rec'] for r in rs) / k, a.k, sum(r['f1_k'] for r in rs) / k,
+            sum(r['rr'] for r in rs) / k, a.k, sum(r['ndcg'] for r in rs) / k,
             sum(r['n'] for r in rs) / k))
     print('-' * 64)
     print('source: %s' % ('LIVE API' if a.live else 'fixtures.json'))
