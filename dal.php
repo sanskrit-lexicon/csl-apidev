@@ -159,6 +159,30 @@ class Dal {
   $sql = "select * from {$this->dict} where key=:key order by lnum";
   return $this->get($sql,array(':key'=>$key));
  }
+ /**
+  * Batch version of get1(): returns array<string, array> keyed by headword.
+  */
+ public function get1_batch(array $keys) {
+  $byKey = array();
+  $unique = array_values(array_unique(array_filter($keys, function($k) {
+   return is_string($k) && $k !== '';
+  })));
+  if (empty($unique) || !$this->file_db) {
+   return $byKey;
+  }
+  foreach ($unique as $k) {
+   $byKey[$k] = array();
+  }
+  foreach (array_chunk($unique, 500) as $chunk) {
+   $placeholders = implode(',', array_fill(0, count($chunk), '?'));
+   $sql = "select * from {$this->dict} where key IN ($placeholders) order by lnum";
+   $rows = $this->get($sql, $chunk);
+   foreach ($rows as $rec) {
+    $byKey[$rec[0]][] = $rec;
+   }
+  }
+  return $byKey;
+ }
  public function get1_xml($key) {
   // Returns associative array for the records in dictionary with this key
   $sql = "select * from {$this->dict} where key=:key order by lnum";
@@ -375,25 +399,22 @@ public function get1_keydoc_keys($key) {
 return $keys;
 }
 public function get1_keydoc($key) {
- // 01-28-2020.  using keydoc.sqlite database and xxx.sqlite
- $dbg=False;
- #$dbg=True;
  $keys = $this->get1_keydoc_keys($key);
+ if (empty($keys)) {
+  return array();
+ }
+ $recsByKey = $this->get1_batch($keys);
+ return $this->assemble_keydoc_recs($keys, $recsByKey);
+}
+protected function assemble_keydoc_recs(array $subkeys, array $recsByKey) {
+ $dbg = False;
  $recs = array();
  $nrecs = 0;
- foreach($keys as $key) {
-  $recs1 = $this->get1($key);
-  foreach($recs1 as $rec) {
-   // $rec is array($m['key'],$m['lnum'],$m['data'])
-   // assume lnum is a string representing a floating point number
-   // key may be integer or string.  Next loses items
-   //
-   //$sortkey = floatval($rec[1]); 
-   // We know our lnum has at most 3 decimal places 
-   // 02-09-2020 skip records which come from alternate headwords
-   // These have '<alt>' tag
+ foreach ($subkeys as $k) {
+  $recs1 = isset($recsByKey[$k]) ? $recsByKey[$k] : array();
+  foreach ($recs1 as $rec) {
    $data = $rec[2];
-   if (preg_match('/<alt>/',$data)) {
+   if (preg_match('/<alt>/', $data)) {
     continue;
    }
    $lnum = floatval($rec[1]);
@@ -401,20 +422,55 @@ public function get1_keydoc($key) {
    $sortkey = intval($lnum1);
    $recs[$sortkey] = $rec;
    $nrecs = $nrecs + 1;
-   $type = gettype($rec[1]);
-   dbgprint($dbg,"$sortkey, {$rec[0]}, {$rec[1]} ($type)\n");
   }
  }
- dbgprint($dbg,"nrecs=$nrecs\n");
- //sort by $m['lnum'], treated as a float
+ dbgprint($dbg, "nrecs=$nrecs\n");
  ksort($recs);
- $ans = array();
- foreach($recs as $x=>$rec) {
-  $ans[] = $rec;
+ return array_values($recs);
+}
+public function get1_mwalt_batch(array $keys) {
+ $unique = array_values(array_unique(array_filter($keys, function($k) {
+  return is_string($k) && $k !== '';
+ })));
+ $out = array();
+ if (empty($unique)) {
+  return $out;
  }
- $nans = count($ans);
- dbgprint($dbg,"count of ans = $nans\n");
- return $ans;
+ if ($this->keydoc_db) {
+  $pragma = "PRAGMA case_sensitive_like=true;";
+  $this->keydoc_db->query($pragma);
+  $subkeysByInput = array();
+  $allSubkeys = array();
+  foreach (array_chunk($unique, 500) as $chunk) {
+   $placeholders = implode(',', array_fill(0, count($chunk), '?'));
+   $sql = "select {$this->keydoc_tabid}, data from {$this->keydoc_tabname} where {$this->keydoc_tabid} IN ($placeholders);";
+   $stmt = $this->keydoc_db->prepare($sql);
+   $stmt->execute($chunk);
+   foreach ($stmt->fetchAll(PDO::FETCH_NUM) as $row) {
+    $inKey = $row[0];
+    $parts = array_filter(explode(',', $row[1]), function($p) { return $p !== ''; });
+    if (!isset($subkeysByInput[$inKey])) {
+     $subkeysByInput[$inKey] = array();
+    }
+    foreach ($parts as $p) {
+     $subkeysByInput[$inKey][] = $p;
+     $allSubkeys[] = $p;
+    }
+   }
+  }
+  $recsBySubkey = $this->get1_batch($allSubkeys);
+  foreach ($unique as $k) {
+   $subs = isset($subkeysByInput[$k]) ? $subkeysByInput[$k] : array();
+   $out[$k] = empty($subs) ? array() : $this->assemble_keydoc_recs($subs, $recsBySubkey);
+  }
+  return $out;
+ }
+ $prefetched = $this->get1_batch($unique);
+ foreach ($unique as $k) {
+  $recs = isset($prefetched[$k]) ? $prefetched[$k] : array();
+  $out[$k] = $this->get1_mwalt_prev($k, $recs);
+ }
+ return $out;
 }
 public function get1_mwalt($key) {
  // 05-03-2018. Based on dal_get1_mwalt.php of apidev
@@ -428,10 +484,10 @@ if ($this->keydoc_db) { // use keydoc if it is available
  return $this->get1_mwalt_prev($key);
 }
 }
-public function get1_mwalt_prev($key) {
+public function get1_mwalt_prev($key, $prefetchedRecs = null) {
 $dbg=False;
 # first step is to call the original dal_mw1_get1
-$recs = $this->get1($key);
+$recs = ($prefetchedRecs !== null) ? $prefetchedRecs : $this->get1($key);
 $nrecs = count($recs);
 // 07-15-2018. When no recs found, return $recs
 if ($nrecs == 0) {
