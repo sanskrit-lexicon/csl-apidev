@@ -1,6 +1,6 @@
 # csl-apidev
 
-_Created: 06-08-2018 · Last updated: 05-09-2026_
+_Created: 06-08-2018 · Last updated: 09-12-2026_
 
 CDSL **web-backend** repository in the Sanskrit Lexicon project — the plain-PHP
 API endpoints (`getword`, `dispitem`, `salt_entries`, …) plus the Python/JS
@@ -46,6 +46,19 @@ API endpoint docs live in [`doc/`](https://github.com/sanskrit-lexicon/csl-apide
   dictionary-detail route. Implements the ruled **Proposal A (Research Workbench)**;
   design docs in [`doc/ux-redesign/`](https://github.com/sanskrit-lexicon/csl-apidev/tree/main/doc/ux-redesign).
   Additive layer, existing endpoints and production URLs unchanged.
+## Architecture
+
+```mermaid
+flowchart LR
+  U["Client / Browser / API"] --> EP["Endpoints<br/>getword · getword_batch · getsuggest · listview · app/ · api1/"]
+  U --> SS["simple-search/v1.2<br/>NFC → folknorm → variants → phonotactics → score"]
+  EP --> PARM["Parm + Transcoder<br/>(utilities/transcoder.php)"]
+  SS --> PARM
+  PARM --> DAL["Dal / Dalglob<br/>(SQLite read-only pragmas)"]
+  DAL --> DB[("CDSL SQLite<br/>dict & hwnorm1c")]
+  DAL --> DISP["BasicAdjust + BasicDisplay<br/>(XML → HTML / JSON)"]
+```
+
 <!-- END MANUAL: documentation -->
 
 ## Example request
