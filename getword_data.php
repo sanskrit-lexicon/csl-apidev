@@ -12,6 +12,7 @@ ini_set('log_errors', '1');
  class to get the html data for getword.php
 */
 require_once('dbgprint.php');
+require_once('parm.php');
 require_once('dal.php');
 require_once('basicadjust.php');
 require_once('basicdisplay.php');
@@ -26,9 +27,9 @@ class Getword_data {
  public $matches, $basicOption;
  public $xmlmatches;
  //public $basicdisplaydbg;
- public function __construct($basicOption = true) {
+ public function __construct($basicOption = true, ?Parm $parms = null) {
  $dbg=false;
- $getParms = new Parm();
+ $getParms = ($parms !== null) ? $parms : new Parm();
  $this->basicOption = $basicOption;
  $dict = $getParms->dict;
  $dal = new Dal($dict);

@@ -13,8 +13,8 @@ require_once(__DIR__ . '/og_preview.php');
 class GetwordClass {
  public $getParms,$matches,$table1,$status,$basicOption;
  public $xmlmatches;
-  public function __construct($basicOption = true) {
-   $this->getParms = new Parm();
+  public function __construct($basicOption = true, ?Parm $parms = null) {
+   $this->getParms = ($parms !== null) ? $parms : new Parm();
    $this->basicOption = $this->getParms->basicOption;
    // H4227 A15: no key, no lookup. The endpoint answers 400 from
    // $this->getParms->keyMissing; skip the record plumbing entirely
@@ -27,7 +27,7 @@ class GetwordClass {
     return;
    }
    // $this->basicOption = $basicOption; // 06-19-2024 Refer webtc1/
-  $temp = new Getword_data($basicOption);
+  $temp = new Getword_data($basicOption, $this->getParms);
   $this->matches = $temp->matches; 
   $this->table1 = $this->getword_html();
   $this->xmlmatches = $temp->xmlmatches;
