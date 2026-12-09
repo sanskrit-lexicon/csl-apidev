@@ -146,6 +146,22 @@ class Parm {
   return $this->compute_text($term);
  }
 
+ /**
+  * Return a cloned Parm with an updated key, without mutating $_REQUEST.
+  */
+ public function withKey($key) {
+  $copy = clone $this;
+  if ($key === null) {
+   $copy->keyMissing = true;
+   $tempkey = '';
+  } else {
+   $copy->keyMissing = false;
+   $tempkey = $copy->init_inputs_key((string)$key);
+  }
+  list($copy->keyin, $copy->keyin1, $copy->key) = $copy->compute_text($tempkey);
+  return $copy;
+ }
+
  public function servepdfParms() {
   if (isset($_REQUEST['page'])) {
    $page = $_REQUEST['page'];

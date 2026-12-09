@@ -35,10 +35,9 @@ function getword_batch_call() {
  });
  $keys = array_slice(array_values($keys), 0, $max_keys);
 
- // GetwordClass reads its single key from $_REQUEST['key'] (via Parm());
- // loop it here, restoring the original request afterwards.
- $savedKey = isset($_REQUEST['key']) ? $_REQUEST['key'] : null;
- $savedDispcss = isset($_REQUEST['dispcss']) ? $_REQUEST['dispcss'] : null;
+ // Build Parm once for the batch and clone per key via withKey()
+ // instead of mutating $_REQUEST['key'] in the loop.
+ $baseParms = new Parm();
  // Intent: suppress the per-fragment <link href='css/basic.css'> that
  // getwordDisplay() emits, since the lookup page links css/basic.css
  // once itself. NOTE (verified live 03-07-2026): this currently has NO
@@ -49,13 +48,12 @@ function getword_batch_call() {
  // compatibility if that dead branch is ever fixed; the operative fix
  // today is the client-side path rewrite in lookup.js (same technique
  // sample/dalglob1.php already uses for the same reason).
- $_REQUEST['dispcss'] = 'no';
+ $baseParms->dispcss = 'no';
 
  $results = array();
  foreach ($keys as $key) {
-  $_REQUEST['key'] = $key;
   try {
-   $temp = new GetwordClass();
+   $temp = new GetwordClass(true, $baseParms->withKey($key));
    $results[] = array(
     'key' => $key,
     'status' => $temp->status ? 200 : 404,
@@ -73,9 +71,6 @@ function getword_batch_call() {
    );
   }
  }
-
- if ($savedKey === null) { unset($_REQUEST['key']); } else { $_REQUEST['key'] = $savedKey; }
- if ($savedDispcss === null) { unset($_REQUEST['dispcss']); } else { $_REQUEST['dispcss'] = $savedDispcss; }
 
  echo json_encode($results);
 }
