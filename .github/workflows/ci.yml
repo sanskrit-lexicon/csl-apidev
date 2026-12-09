@@ -63,15 +63,39 @@ jobs:
       - name: Run transcoder round-trip parity check
         run: php tools/transcoder_parity_check.php
 
-  python-lint:
-    name: Python lint (warn-only)
+  endpoint-contract-check:
+    name: PHP endpoint contract check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: "8.2"
+          extensions: sqlite3
+          coverage: none
+      - name: Run Parm, SQLite3 pragma, and og_meta contract checks
+        run: php tools/endpoint_contract_check.php
+
+  python-lint:
+    name: Python lint (warn-only repo, hard gate on PR diff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - run: pip install ruff
+      - name: Ruff (hard gate on PR-changed Python files)
+        if: github.event_name == 'pull_request'
+        run: |
+          changed=$(git diff --name-only --diff-filter=AM "origin/${{ github.base_ref }}...HEAD" -- '*.py')
+          if [ -n "$changed" ]; then
+            echo "$changed" | xargs ruff check
+          else
+            echo "No Python files changed in PR."
+          fi
       - name: Ruff (warn-only — repo contains legacy Python 2 scripts)
         run: ruff check . || echo "::warning::ruff reported findings (includes legacy Python 2)"
 
@@ -115,6 +139,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
+      - run: python tools/eval_data_check.py
       - run: python simple-search/eval/eval_search.py
 
   static-lint:
@@ -122,6 +147,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: "20"
@@ -149,6 +176,15 @@ jobs:
               except Exception as e: print(f"::error file={f}::{e}"); fail = 1
           sys.exit(fail)
           PY
+      - name: ShellCheck (hard gate on PR-changed shell scripts)
+        if: github.event_name == 'pull_request'
+        run: |
+          changed=$(git diff --name-only --diff-filter=AM "origin/${{ github.base_ref }}...HEAD" -- '*.sh')
+          if [ -n "$changed" ]; then
+            echo "$changed" | xargs shellcheck
+          else
+            echo "No shell files changed in PR."
+          fi
       - name: ShellCheck (warn-only)
         run: |
           git ls-files '*.sh' | xargs -r shellcheck || true
