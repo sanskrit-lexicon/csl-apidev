@@ -159,12 +159,12 @@ for($ikey=0;$ikey<count($keysin);$ikey++) {
   $ans1['xml']=$rec[1];
   $ans1['status']= 200; // OK
   // v1.2 M2 (Fix B): similarity score in [0, 1]
-  $u_slp1 = (string)$simple_search->user_keyin;
+  $u_slp1 = ($inputparmin == 'default') ? $ssobj->folknorm((string)$keyparmin_slp1) : (string)$keyparmin_slp1;
   $c_slp1 = (string)$dictheadword;
   $maxlen = max(strlen($u_slp1), strlen($c_slp1), 1);
   $dist = levenshtein(substr($u_slp1, 0, 255), substr($c_slp1, 0, 255));
   $ans1['score'] = round(max(0.0, 1.0 - ($dist / $maxlen)), 4);
-  if (!$ans1['user_key_flag'] && $ans1['score'] < 0.55) {
+  if (!$ans1['user_key_flag'] && $ans1['score'] < 0.45) {
    continue; // hard-drop low-confidence candidates
   }
   
