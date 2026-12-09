@@ -12,6 +12,7 @@ ini_set('log_errors', '1');
 <?php
 //getsuggest.php
 header("Access-Control-Allow-Origin: *");
+header('Cache-Control: public, max-age=3600, stale-while-revalidate=86400');
 header('content-type: application/json; charset=utf-8');
 require_once('getsuggestClass.php');
 require_once(__DIR__ . '/jsonp_callback_guard.php');

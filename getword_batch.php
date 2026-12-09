@@ -21,6 +21,7 @@ ini_set('log_errors', '1');
 */
 header("Access-Control-Allow-Origin: *");
 header('content-type: application/json; charset=utf-8');
+header('Cache-Control: public, max-age=3600, stale-while-revalidate=86400');
 require_once('getwordClass.php');
 
 function getword_batch_call() {
