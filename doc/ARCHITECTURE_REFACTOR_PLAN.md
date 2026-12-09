@@ -26,3 +26,17 @@ This document outlines the three larger architectural refactors for `csl-apidev`
   1. Deploy a local `vidyut-prakriya` / `vidyut-cheda` CLI or sidecar service on the Cologne host.
   2. In `simple-search/v1.2/simple_search.php`, when `analyze=yes` and plain lookup returns 0 or low-score (`< 0.55`) hits, call Vidyut for candidate lemmas and feed them into `searchdict`.
   3. Promote `gacchati` and `rAmasya` from `aspirational` to `gate` in `simple-search/eval/gold.tsv` and verify with `eval_search.py`.
+
+## Risk & Rollout Matrix
+
+| Item | Risk Level | Primary Failure Mode | Control / Gate |
+|---|---|---|---|
+| **1. `Parm::withKey()`** ([PR #215](https://github.com/sanskrit-lexicon/csl-apidev/pull/215), synced in [csl-websanlexicon#185](https://github.com/sanskrit-lexicon/csl-websanlexicon/pull/185)) | Medium | Request-parameter regression on `getword.php` / `getword_batch.php` | `php -l`, `Parm::withKey()` parity test, post-pull `tools/post_pull_smoke.py` |
+| **2. Precompiled Transcoders** ([PR #216](https://github.com/sanskrit-lexicon/csl-apidev/pull/216), synced in [csl-websanlexicon#185](https://github.com/sanskrit-lexicon/csl-websanlexicon/pull/185)) | Low | Stale `cache/*.php` vs `.xml` | `filemtime` guard with automatic fallback to APCu/`.ser`/XML; CI `tools/compile_transcoders.php --check` & `tools/transcoder_parity_check.php` |
+| **3. Vidyut Stream A** (Pending host CLI/sidecar) | High | Morphological overgeneration hurting precision; sidecar latency/outage | Gate behind `analyze=yes` only when plain lookup returns `0` or `< 0.55` score; short timeout + fallback to plain hits; offline `eval_search.py` gate |
+
+### Post-Pull Smoke Verification
+After pulling `main` on the Cologne host (or against a local PHP server), run the rate-limited smoke check:
+```bash
+python tools/post_pull_smoke.py --base-url https://www.sanskrit-lexicon.uni-koeln.de/scans/awork/apidev --delay 10
+```
