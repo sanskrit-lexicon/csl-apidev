@@ -67,6 +67,7 @@ class Dalglob {
    try {
     $this->file_db = new PDO('sqlite:' .$this->sqlitefile);
     $this->file_db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $this->file_db->exec('PRAGMA query_only = ON; PRAGMA temp_store = MEMORY; PRAGMA cache_size = -16000; PRAGMA mmap_size = 67108864;');
     dbgprint($dbg,"dalglob.php: opened " . $this->sqlitefile . "\n");
     $this->status=true;
    } catch (PDOException $e) {

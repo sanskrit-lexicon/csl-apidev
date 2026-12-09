@@ -27,12 +27,15 @@ class Getword_data {
  public $matches, $basicOption;
  public $xmlmatches;
  //public $basicdisplaydbg;
- public function __construct($basicOption = true, ?Parm $parms = null) {
+ public function __construct($basicOption = true, ?Parm $parms = null, $dal = null) {
  $dbg=false;
  $getParms = ($parms !== null) ? $parms : new Parm();
  $this->basicOption = $basicOption;
  $dict = $getParms->dict;
- $dal = new Dal($dict);
+ $ownsDal = ($dal === null);
+ if ($ownsDal) {
+  $dal = new Dal($dict);
+ }
  $key = $getParms->key;
   // xmlmatches is array of records rec, where
   // rec is array with 3 items:
@@ -41,7 +44,9 @@ class Getword_data {
   //  2: data:  xml string from xxx.xml
  $xmlmatches = $dal->get1_mwalt($key); 
  $this->xmlmatches = $xmlmatches;
- $dal->close();
+ if ($ownsDal) {
+  $dal->close();
+ }
 
   $xmldata = [];
   for ($i=0;$i<count($xmlmatches);$i++) {
