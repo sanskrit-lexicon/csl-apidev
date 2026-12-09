@@ -37,11 +37,11 @@ class Simple_Search{
    ["u","U"], 
    ["o","O"],
    ["e","E"],
-   ["r","f","F","ri","ar","ru","rI","R","RI"],
+   ["r","f","F","ri"],
    ["l","x","X","lri"],
    
    ["h","H"],
-   ["n","Y","N","m","R","M"],  
+   ["n","N","Y"],  
    ["S","z","s","zh","sh"],
    ["b","v"],
    ["k","K"],
@@ -53,7 +53,7 @@ class Simple_Search{
    ["q","Q","d","D"],
    //["p","P","f","b","B"],
    ["p","P"],
-   ["b","B","v","V"],
+   ["b","B","v"],
    ["t","tt"]
  ];
  public $transitionTable_slp1 = [
