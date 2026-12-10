@@ -138,6 +138,51 @@ if ($sock !== false) {
      fwrite(STDERR, "FAIL: GET /getword_batch.php expected HTTP 200 + 2-item JSON, got $s3\n");
      $failures++;
     }
+
+    // 5. Full HTML-rendering check when temporary mw.sqlite fixture can be staged
+    $di = new DictInfo('mw');
+    $sqliteDir = $di->webpath . '/sqlite';
+    $sqliteFile = $sqliteDir . '/mw.sqlite';
+    $parentBase = dirname(__DIR__, 2);
+    $createdMwRoot = null;
+    if (!file_exists($sqliteFile) && is_writable($parentBase)) {
+     $mwRoot = $parentBase . '/mw';
+     if (!is_dir($mwRoot)) {
+      $createdMwRoot = $mwRoot;
+     }
+     if (@mkdir($sqliteDir, 0755, true) || is_dir($sqliteDir)) {
+      $mwDb = new SQLite3($sqliteFile);
+      $mwDb->exec('CREATE TABLE mw (key TEXT, lnum REAL, data TEXT);');
+      $mwDb->exec("INSERT INTO mw VALUES ('rAma', 1.0, '<H1><h><key1>rAma</key1><key2>rAma</key2></h><body><s>rAma</s></body><tail><L>1</L><pc>1,1</pc></tail></H1>');");
+      $mwDb->exec("INSERT INTO mw VALUES ('guru', 2.0, '<H1><h><key1>guru</key1><key2>guru</key2></h><body><s>guru</s></body><tail><L>2</L><pc>2,1</pc></tail></H1>');");
+      $mwDb->close();
+
+      try {
+       [$s4, $b4] = $httpGet('/getword.php?dict=mw&key=rAma&input=hk&output=deva');
+       if ($s4 !== 200 || strpos($b4, 'राम') === false) {
+        fwrite(STDERR, "FAIL: GET /getword.php with mw.sqlite fixture expected HTTP 200 + Devanagari राम, got $s4\n");
+        $failures++;
+       }
+       [$s5, $b5] = $httpGet('/getword_batch.php?dict=mw&keys=rAma,guru&input=hk&output=deva');
+       $batch5 = json_decode($b5, true);
+       if (
+        $s5 !== 200 || !is_array($batch5) || count($batch5) !== 2
+        || $batch5[0]['status'] !== 200 || strpos($batch5[0]['html'], 'राम') === false
+        || $batch5[1]['status'] !== 200 || strpos($batch5[1]['html'], 'गुरु') === false
+       ) {
+        fwrite(STDERR, "FAIL: GET /getword_batch.php with mw.sqlite fixture expected 2x status 200 + Devanagari HTML\n");
+        $failures++;
+       }
+      } finally {
+       @unlink($sqliteFile);
+       if ($createdMwRoot !== null) {
+        @rmdir($sqliteDir);
+        @rmdir($di->webpath);
+        @rmdir($createdMwRoot);
+       }
+      }
+     }
+    }
    }
   } finally {
    foreach ($pipes as $p) {
