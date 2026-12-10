@@ -105,12 +105,14 @@ class Simple_Search{
  */
  public function folknorm($s) {
   // v1.2 M3 (Fix F): normalize common folk-ASCII spellings to SLP1.
+  // Onset-anchored ^ri -> f so rishi -> fSi without corrupting medial ri (hari/giri).
+  $s = preg_replace('/^ri/', 'f', (string)$s);
   $map = array(
    'sh' => 'S', 'ch' => 'c', 'ph' => 'P', 'bh' => 'B',
    'dh' => 'D', 'th' => 'T', 'kh' => 'K', 'gh' => 'G', 'jh' => 'J',
    'aa' => 'A', 'ee' => 'I', 'oo' => 'U',
   );
-  return strtr((string)$s, $map);
+  return strtr($s, $map);
  }
  public function phonotactic_ok($slp1) {
   // v1.2 M3 (Fix C): reject impossible 3+ identical-letter runs and MM/HH.

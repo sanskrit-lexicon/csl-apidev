@@ -152,7 +152,7 @@ jobs:
           python-version: "3.12"
       - run: python tools/eval_data_check.py --strict
       - run: python simple-search/eval/eval_search.py --min-p1 0.95 --min-p5 0.80 --min-mrr 0.95 --min-ndcg 0.95
-      - run: python simple-search/eval/eval_search.py --local-php --min-p1 0.95 --min-p5 0.80 --min-mrr 0.95 --min-ndcg 0.95
+      - run: python simple-search/eval/eval_search.py --local-php --min-p1 0.98 --min-p5 0.85 --min-mrr 0.98 --min-ndcg 0.98
 
   static-lint:
     name: Static lint (JS, XML, JSON, Shell)

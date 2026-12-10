@@ -10,6 +10,7 @@ require_once($dirpfx . "dbgprint.php");
 class Dalnorm {
  public $sqlitefile; // the sqlite file path
  public $file_db;  // the sqlite connection object
+ public $file_db_xml = null;
  public $dbg=false;
  public $status,$dict,$path;
  public function __construct($dict,$path) {
