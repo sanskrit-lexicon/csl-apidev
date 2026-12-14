@@ -473,6 +473,32 @@ public function get1_mwalt_batch(array $keys) {
  return $out;
 }
 public function get1_mwalt($key) {
+ // Exact lookup first; on a miss, retry inflected citation-form variants.
+ // Dictionaries like SKD/VCP store inflected headwords in the key column
+ // (agniH, not agni — see getsuggest output), while callers query stems;
+ // servepdf key lookup then found no page ("page 0000 not found in SKD",
+ // issue #229). Variants are tried only after an exact miss, so dicts with
+ // bare-stem keys (MW) are unaffected.
+ $recs = $this->get1_mwalt_exact($key);
+ if (!empty($recs)) {
+  return $recs;
+ }
+ foreach (self::inflected_key_variants($key) as $variant) {
+  $recs = $this->get1_mwalt_exact($variant);
+  if (!empty($recs)) {
+   return $recs;
+  }
+ }
+ return $recs;
+}
+public static function inflected_key_variants($key) {
+ $variants = array($key . 'H', $key . 'm');
+ if ($key !== '' && substr($key, -1) === 'M') {
+  $variants[] = substr($key, 0, -1) . 'H';
+ }
+ return array_values(array_unique(array_diff($variants, array($key))));
+}
+private function get1_mwalt_exact($key) {
  // 05-03-2018. Based on dal_get1_mwalt.php of apidev
  // This code initially copied from mw/web/webtc/dal_sqlite.php
  // and adjusted for use within Dal class.

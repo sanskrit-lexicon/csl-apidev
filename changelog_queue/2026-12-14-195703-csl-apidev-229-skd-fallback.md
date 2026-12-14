@@ -1,0 +1,1 @@
+- **SKD servepdf page-0000 fix (H8980, #229):** Dal::get1_mwalt() falls back to inflected citation variants (key+H, key+m, final M->H) on exact miss — SKD/VCP-style dictionaries store inflected keys (agniH) while callers query stems (agni), so servepdf/getword returned not-found. Exact-hit behavior unchanged; contract check section 6 pins the fallback.
