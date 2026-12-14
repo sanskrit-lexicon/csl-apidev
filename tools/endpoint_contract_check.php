@@ -229,6 +229,19 @@ if ($dal229->get1_mwalt('zzz') !== array()) {
  fwrite(STDERR, "FAIL: Dal::get1_mwalt('zzz') should be empty\n");
  $failures++;
 }
+$batch229 = $dal229->get1_mwalt_batch(array('agni', 'rAma', 'zzz'));
+if (!isset($batch229['agni'][0]) || $batch229['agni'][0][0] !== 'agniH') {
+ fwrite(STDERR, "FAIL: Dal::get1_mwalt_batch('agni') should fall back to agniH\n");
+ $failures++;
+}
+if (!isset($batch229['rAma'][0]) || $batch229['rAma'][0][0] !== 'rAma') {
+ fwrite(STDERR, "FAIL: Dal::get1_mwalt_batch('rAma') exact hit broken\n");
+ $failures++;
+}
+if (($batch229['zzz'] ?? null) !== array()) {
+ fwrite(STDERR, "FAIL: Dal::get1_mwalt_batch('zzz') should be empty\n");
+ $failures++;
+}
 
 if ($failures > 0) {
  fwrite(STDERR, "endpoint_contract_check: $failures failure(s)\n");

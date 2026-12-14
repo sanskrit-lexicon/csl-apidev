@@ -463,12 +463,27 @@ public function get1_mwalt_batch(array $keys) {
    $subs = isset($subkeysByInput[$k]) ? $subkeysByInput[$k] : array();
    $out[$k] = empty($subs) ? array() : $this->assemble_keydoc_recs($subs, $recsBySubkey);
   }
-  return $out;
+ } else {
+  $prefetched = $this->get1_batch($unique);
+  foreach ($unique as $k) {
+   $recs = isset($prefetched[$k]) ? $prefetched[$k] : array();
+   $out[$k] = $this->get1_mwalt_prev($k, $recs);
+  }
  }
- $prefetched = $this->get1_batch($unique);
+ // Inflected-citation fallback, same as get1_mwalt() (#229 follow-up):
+ // batch callers querying stems against SKD-style keys get the same
+ // variant retry on exact miss, so one server pull covers both paths.
  foreach ($unique as $k) {
-  $recs = isset($prefetched[$k]) ? $prefetched[$k] : array();
-  $out[$k] = $this->get1_mwalt_prev($k, $recs);
+  if (!empty($out[$k])) {
+   continue;
+  }
+  foreach (self::inflected_key_variants($k) as $variant) {
+   $recs = $this->get1_mwalt($variant);
+   if (!empty($recs)) {
+    $out[$k] = $recs;
+    break;
+   }
+  }
  }
  return $out;
 }
