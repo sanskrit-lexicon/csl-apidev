@@ -194,6 +194,42 @@ if ($sock !== false) {
  }
 }
 
+// 6. Dal inflected-citation fallback (issue #229: SKD keys are inflected
+//    forms like agniH; stem queries must still resolve via get1_mwalt)
+require_once __DIR__ . '/../dal.php';
+if (Dal::inflected_key_variants('agni') !== array('agniH', 'agnim')) {
+ fwrite(STDERR, "FAIL: Dal::inflected_key_variants('agni')\n");
+ $failures++;
+}
+if (!in_array('aMsraH', Dal::inflected_key_variants('aMsraM'), true)) {
+ fwrite(STDERR, "FAIL: Dal::inflected_key_variants('aMsraM') should contain aMsraH\n");
+ $failures++;
+}
+$dalRef = new ReflectionClass('Dal');
+$dal229 = $dalRef->newInstanceWithoutConstructor();
+$dal229->dict = 'skd';
+$dal229->tabname = 'skd';
+$dal229->keydoc_db = null;
+$dal229->file_db = new PDO('sqlite::memory:');
+$dal229->file_db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$dal229->file_db->exec('CREATE TABLE skd (key TEXT, lnum REAL, data TEXT);');
+$dal229->file_db->exec("INSERT INTO skd VALUES ('agniH', 1.0, '<H1><h><key1>agniH</key1></h></H1>');");
+$dal229->file_db->exec("INSERT INTO skd VALUES ('rAma', 2.0, '<H1><h><key1>rAma</key1></h></H1>');");
+$recs229 = $dal229->get1_mwalt('agni');
+if (count($recs229) !== 1 || $recs229[0][0] !== 'agniH') {
+ fwrite(STDERR, "FAIL: Dal::get1_mwalt('agni') should fall back to agniH (issue #229)\n");
+ $failures++;
+}
+$recs229 = $dal229->get1_mwalt('rAma');
+if (count($recs229) !== 1 || $recs229[0][0] !== 'rAma') {
+ fwrite(STDERR, "FAIL: Dal::get1_mwalt('rAma') exact hit broken\n");
+ $failures++;
+}
+if ($dal229->get1_mwalt('zzz') !== array()) {
+ fwrite(STDERR, "FAIL: Dal::get1_mwalt('zzz') should be empty\n");
+ $failures++;
+}
+
 if ($failures > 0) {
  fwrite(STDERR, "endpoint_contract_check: $failures failure(s)\n");
  exit(1);
