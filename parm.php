@@ -41,7 +41,7 @@ class Parm {
   public $keyin1,$key;
   public $status,$errorinfo;
   public $keyMissing;
- public $getsuggestTerm,$basicOption,$dispcss,$lnumin,$direction;
+ public $getsuggestTerm,$basicOption,$dispcss,$dispopt,$lnumin,$direction;
   public function __construct() {
    $this->status = 200;  // assume all is ok.
    $this->keyMissing = false;
@@ -110,6 +110,8 @@ class Parm {
    $this->errorinfo = "ERROR: " . $this->dictinfo->dicterr;
   }
   $this->compute_dispcss(); 
+  $dispopt = isset($_REQUEST['dispopt']) ? $_REQUEST['dispopt'] : '2';
+  $this->dispopt = in_array($dispopt, array('1', '2', '3'), true) ? $dispopt : '2';
 
   dbgprint($dbg,"parm construct keyin = {$this->keyin}\n");
   dbgprint($dbg,"parm construct keyin1 = {$this->keyin1}\n");

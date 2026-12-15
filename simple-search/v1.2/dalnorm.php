@@ -21,7 +21,7 @@ class Dalnorm {
   try {
    $this->file_db = new PDO('sqlite:' .$this->sqlitefile);
    $this->file_db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-   #echo "Dal: opened " . $this->sqlitefile . "\n";
+   $this->file_db->exec('PRAGMA query_only = ON; PRAGMA temp_store = MEMORY; PRAGMA cache_size = -16000; PRAGMA mmap_size = 67108864;');
    $this->status=true;
   } catch (PDOException $e) {
    $this->file_db = null;
@@ -40,26 +40,23 @@ class Dalnorm {
    $this->file_db_xml = null;  //ref: //php.net/manual/en/pdo.connections.php
   }
  }
- public function get($sql) {
+ public function get($sql, $params = array()) {
   $ansarr = array();
   if (!$this->file_db) {
-   //if (True) {echo "file_db is null\n"; echo $this->sqlitefile."\n";}
    return $ansarr;
   }
-  $result = $this->file_db->query($sql);
-  foreach($result as $m) {
-   // hwnorm1c has only key and data, no lnum. We could return '0' for lnum?
-   //$rec = array($m['key'],$m['lnum'],$m['data']);
+  $stmt = $this->file_db->prepare($sql);
+  $stmt->execute($params);
+  foreach($stmt as $m) {
    $rec = array($m['key'],$m['data']);
    $ansarr[]=$rec;
   }
-  //if (True) {echo "get: ansarr len =" . count($ansarr) . "\n";}
   return $ansarr; 
  }
  public function get1($key) {
   // Returns associative array for the records in dictionary with this key
-  $sql = "select * from {$this->dict} where key='$key'" ;
-  return $this->get($sql);
+  $sql = "select * from {$this->dict} where key = :key";
+  return $this->get($sql, array(':key' => $key));
  }
  public function get1norm($key) {
   // normalize the key, then return data for the normalized key

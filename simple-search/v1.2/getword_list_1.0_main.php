@@ -17,7 +17,7 @@
               optional ?freqsrc=wf0 for legacy rollback.
 */
 require_once('get_parent_dirpfx.php');
-function getword_list_processone() {
+function getword_list_processone(?Parm $parms = null, ?string $inputMode = null) {
 /* this is the function called by getword_list_1.0.php */
 $ru0 = microtime(true);
 // $dirpfx is assumed to be the 'csl-apidev' directory.
@@ -33,7 +33,7 @@ require_once('dalnorm.php');
 
 // access parameters from $_REQUEST
 require_once($dirpfx . "parm.php");
-$getParms = new Parm();
+$getParms = ($parms !== null) ? $parms : new Parm();
 dbgprint($dbg,"Entering getword_list_1.0.php 4\n");
 
 // Part of the simple search algorithm depends on the 
@@ -53,7 +53,7 @@ $wfreqs = init_word_frequency($freq_source);
 // keyparmin is the key input. It is what the user requested.
 // Assumed to be in utf-8 encoding
 $keyparmin = $getParms->keyin;  // original
-$inputparmin = $_REQUEST['input']; // $getParms->filterin; NO
+$inputparmin = ($inputMode !== null) ? $inputMode : (isset($_REQUEST['input']) ? $_REQUEST['input'] : 'default');
 //dbgprint(true,"getword_list_1.0_main: input_simple = $inputparmin, keyparmin=$keyparmin\n");
 
 // php function. Convert back to utf-8
