@@ -183,6 +183,50 @@ if ($sock !== false) {
       }
      }
     }
+
+    // 5b. SKD servepdf fixture (issue #229): SKD stores inflected keys
+    //     (agniH); a stem query (agni) must resolve through the full
+    //     servepdf path (Dal fallback -> pageinfo -> pdffiles image).
+    $diSkd = new DictInfo('skd');
+    $sqliteDirSkd = $diSkd->webpath . '/sqlite';
+    $sqliteFileSkd = $sqliteDirSkd . '/skd.sqlite';
+    $pdffilesSkd = $diSkd->webpath . '/webtc/pdffiles.txt';
+    $createdSkdRoot = null;
+    if (!file_exists($sqliteFileSkd) && is_writable($parentBase)) {
+     $skdRoot = $parentBase . '/skd';
+     if (!is_dir($skdRoot)) {
+      $createdSkdRoot = $skdRoot;
+     }
+     if (@mkdir($sqliteDirSkd, 0755, true) && @mkdir($diSkd->webpath . '/webtc', 0755, true)) {
+      $skdDb = new SQLite3($sqliteFileSkd);
+      $skdDb->exec('CREATE TABLE skd (key TEXT, lnum REAL, data TEXT);');
+      $skdDb->exec("INSERT INTO skd VALUES ('agniH', 1.0, '<H1><h><key1>agniH</key1><key2>agniH</key2></h><body><s>agniH</s></body><tail><L>1</L><pc>1,1</pc></tail></H1>');");
+      $skdDb->close();
+      file_put_contents($pdffilesSkd, "1:skd0001.pdf\n");
+      try {
+       [$s6, $b6] = $httpGet('/servepdf.php?dict=SKD&key=agni&input=slp1');
+       if ($s6 !== 200 || strpos($b6, 'skd0001.pdf') === false || strpos($b6, 'page 0000') !== false) {
+        fwrite(STDERR, "FAIL: servepdf SKD stem query with skd.sqlite fixture expected HTTP 200 + skd0001.pdf (issue #229), got $s6\n");
+        $failures++;
+       }
+       [$s7, $b7] = $httpGet('/getword.php?dict=SKD&key=agni&input=slp1&output=deva');
+       if ($s7 !== 200 || strpos($b7, 'not found') !== false || strlen($b7) < 200) {
+        fwrite(STDERR, "FAIL: getword SKD stem query with skd.sqlite fixture expected HTTP 200 entry, got $s7\n");
+        $failures++;
+       }
+      } finally {
+       @unlink($sqliteFileSkd);
+       @unlink($pdffilesSkd);
+       if ($createdSkdRoot !== null) {
+        @rmdir($diSkd->webpath . '/webtc');
+        @rmdir($sqliteDirSkd);
+        @rmdir($diSkd->webpath);
+        @rmdir($createdSkdRoot);
+       }
+      }
+     }
+    }
+
    }
   } finally {
    foreach ($pipes as $p) {
