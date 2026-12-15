@@ -1,0 +1,1 @@
+- **HTTP-level SKD servepdf fixture (H8999):** endpoint_contract_check section 5b stages an SKD sqlite (inflected agniH key) + pdffiles.txt and probes servepdf/getword stem queries over HTTP — proves the full Dal-fallback→pageinfo→pdffiles path locally before the server pull (#231); negative control (fallback disabled) reproduces the live 404.
