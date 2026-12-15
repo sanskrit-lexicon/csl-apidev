@@ -86,16 +86,7 @@ class GetwordClass {
  // Aug 17, 2015 Remove use of _GET['options']. Always use $options='2'
  $key = $parms->key;
  $dict = strtoupper($parms->dict);
- if(isset($_REQUEST['dispopt'])) {
-  $temp = $_REQUEST['dispopt'];
-  if (in_array($temp,array('1','2','3'))) {
-   $options = $temp;
-  }else {
-   $options = '2';
-  }
- }else { # dispopt not set
-  $options = '2'; // $parms->options;
- }
+ $options = isset($parms->dispopt) ? $parms->dispopt : '2';
 
  /* 
     Sep 2, 2018. output link to basic.css depending on $parms->dispcss.

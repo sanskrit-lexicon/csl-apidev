@@ -20,6 +20,7 @@ $dirpfx = get_parent_dirpfx("simple-search");
 require_once($dirpfx . "utilities/transcoder.php"); // initializes transcoder
 require_once($dirpfx . "dbgprint.php");
 require_once('dalnorm.php');
+require_once('morph_analyzer.php');
 
 class Simple_Search{
 
@@ -99,6 +100,7 @@ class Simple_Search{
  public $dbg,$partialmatches,$status,$user_keyin,$user_keyin_norm ;
  public $dict;  // 20170725
  public $badprefs; // prefixes known to be non-valid for this search
+ public $morph;
  /* input00 is the 'input_simple' from list-0.2s_rw.php.  It is the
   spelling assumption of $keyin00.  The values can be 'default' or
   or slp1, deva, iast,hk,itrans
@@ -124,7 +126,8 @@ class Simple_Search{
   }
   return true;
  }
- public function __construct($keyin00,$input00,$dict) {
+ public function __construct($keyin00,$input00,$dict, ?MorphAnalyzerInterface $morph = null) {
+  $this->morph = ($morph !== null) ? $morph : new NullMorphAnalyzer();
   $this->dbg = false;
   // v1.2 M1 (Fix E1): NFC normalize input so decomposed IAST/Devanagari
   // combining marks match precomposed transcoder rules.
@@ -568,8 +571,8 @@ class Simple_Search{
    return true;
   }
   try {
-   $sql = "SELECT * from hwnorm1c where key LIKE '$word%' LIMIT 1;";
-   $matches = $this->dalnorm->get($sql);
+   $sql = "SELECT * from hwnorm1c where key LIKE :pat LIMIT 1;";
+   $matches = $this->dalnorm->get($sql, array(':pat' => $word . '%'));
    $nmatches = count($matches);
    if ($nmatches == 0) {
     return false;

@@ -24,7 +24,7 @@ header('content-type: application/json; charset=utf-8');
 header('Cache-Control: public, max-age=3600, stale-while-revalidate=86400');
 require_once('getwordClass.php');
 
-function getword_batch_call() {
+function getword_batch_call(bool $emit = true) {
  // A comma-separated 'keys' list is this endpoint's only new surface vs
  // getword.php, so cap it defensively -- callers needing more should
  // issue another batch, not overload a single request.
@@ -88,7 +88,13 @@ function getword_batch_call() {
  }
  $batchDal->close();
 
- echo json_encode($results);
+ $json = json_encode($results);
+ if ($emit) {
+  echo $json;
+ }
+ return $results;
 }
-getword_batch_call();
+if (isset($_SERVER['SCRIPT_FILENAME']) && basename((string)$_SERVER['SCRIPT_FILENAME']) === 'getword_batch.php') {
+ getword_batch_call();
+}
 ?>
