@@ -1,6 +1,8 @@
-# Deploy Request (Jim): `csl-apidev` Refactor Pull & Vidyut Sidecar Setup
+# Deploy Request (Jim → Dhaval): `csl-apidev` Refactor Pull & Vidyut Sidecar Setup
 
 _Created: 2026-12-15 · Last updated: 2026-12-23_
+
+> **Executor change (23-12-2026):** Jim Funderburk has retired from day-to-day server maintenance — thank you, Jim, for years of running the host. The Cologne server-side executor is now **Dhaval (@drdhaval2785)**. From 2027 Mārcis Gasūns plans to take over server operations directly, pending access provisioning (access/documentation ask posted on [#172](https://github.com/sanskrit-lexicon/csl-apidev/issues/172)); until then, everything below is addressed to whoever holds host access — currently Dhaval.
 
 All code, tests, and CI gates for `doc/ARCHITECTURE_REFACTOR_PLAN.md` Items 1–2 and the `simple-search/v1.2` + `Dal` optimizations are merged on `main` (PRs #198, #210, #215–#225, #234, plus `csl-websanlexicon` PRs #185–#188). Because we have no Cologne SSH/deploy key, the two remaining host-side steps require your action on the Cologne server.
 
