@@ -306,6 +306,13 @@ class BasicAdjust {
    // leave literal "-Comp." text after make_xml (e.g. plavaMgama L=21426).
    // Promote to a normal Comp. header until the source batch lands.
    $line = preg_replace('/-Comp\.\s*/', '<div n="1"/><b>Comp.</b> ', $line);
+   // Issue #47: '({#--x#}' and '({%--x' put the line break after the '(',
+   // stranding it on the previous line. Move it past the break and dash.
+   $line = preg_replace(
+    '~\((\s*)<div n="1"/>(<b>—</b>\s*|<i>—\s*|<b>)~',
+    '$1<div n="1"/>$2(',
+    $line
+   );
   }
   else if ($this->getParms->dict == "ap") {
    // replace -- with mdash : perhaps should be part of ap.txt
