@@ -75,6 +75,8 @@ jobs:
           coverage: none
       - name: Run Parm, SQLite3 pragma, and og_meta contract checks
         run: php tools/endpoint_contract_check.php
+      - name: get3 prefix lookup check
+        run: php tools/get3_prefix_check.php
 
   python-lint:
     name: Python lint (warn-only repo, hard gate on PR diff)
