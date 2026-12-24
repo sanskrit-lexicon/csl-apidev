@@ -265,29 +265,11 @@ class ListhierClass {
  }
  public function list1b($key,$dal) {
   // first  partial match
-  $recarr = $dal->get3($key); // records LIKE key%
-  $matches=array();
-  $nmatches=0;
   $keylen = strlen($key);
-  // #153 root cause: must be true (same idiom as list1a and as the May-2013
-  // monier1list/monierlisthier.php original). With false the loop body was
-  // unreachable, list1b() always returned array(), and match_key()'s whole
-  // prefix fallback was dead code - approximate/unmatchable keys fell through
-  // to the degenerate empty-key center row (the dead onclick links of #153),
-  // or after H3853 to an unconditional 404.
-  $more=true;
-  foreach($recarr as $rec) {
-   if ($more) {
-    list($key1,$lnum1,$data1) = $rec;
-    $keylen1 = strlen($key1);
-    if (($keylen1 >= $keylen) && (substr($key1,0,$keylen) == $key)) {
-     $matches[$nmatches]=$rec;
-     $nmatches++;
-     $more=false;
-    }
-   }
-  }
-  return $matches;
+  // The substr test rejects rows matched only through a '%' or '_' in $key.
+  return $dal->get3($key, function($rec) use ($key,$keylen) {
+   return substr($rec[0],0,$keylen) == $key;
+  });
  }
 
  public function list_prev($key0,$lnum0,$nprev,$dal) {

@@ -200,10 +200,34 @@ class Dal {
   $sql="select * from {$this->dict} where  $L1 <= lnum and lnum <= $L2  order by lnum";
   return $this->get($sql);
  }
- public function get3($key) {
-  // returns an array of records, which start like $key
-  $sql = "select * from {$this->dict} where key LIKE :pat order by lnum";
-  return $this->get($sql,array(':pat'=>$key . '%'));
+ public function get3($key,$accept=null) {
+  // returns an array of records, which start like $key (case-sensitive).
+  // With $accept, returns only the first record for which $accept($rec) is
+  // true, and stops reading there.
+  if (!$this->file_db) {
+   return array();
+  }
+  // Without this pragma LIKE cannot use the index on key: full table scan.
+  $this->file_db->query("PRAGMA case_sensitive_like=true;");
+  $sql = "select * from {$this->dict} where key LIKE :pat order by lnum,rowid";
+  $params = array(':pat'=>$key . '%');
+  if ($accept === null) {
+   return $this->get($sql,$params);
+  }
+  try {
+   $stmt = $this->file_db->prepare($sql);
+   $stmt->execute($params);
+   foreach($stmt as $m) {
+    $rec = array($m['key'],$m['lnum'],$m['data']);
+    if ($accept($rec)) {
+     return array($rec);
+    }
+   }
+  } catch (PDOException $e) {
+   // same contract as get(): return empty, but log the cause
+   error_log("Dal::get3 SQL failure on {$this->sqlitefile}: " . $e->getMessage());
+  }
+  return array();
  }
 
  public function get3a_keydoc($key,$max) {
