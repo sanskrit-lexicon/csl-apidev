@@ -84,7 +84,10 @@ class BasicAdjust {
  // All other dictionaries
  $line = preg_replace('/¦/',' ',$line);
  if ($this->getParms->dict == "wil") {
-  $line = preg_replace('~<lex.*?</lex>(?:(?!<lex|<div|</body>).)*~s', '<div n="1">$0</div>', $line);
+  // #160: a <lex> inside italics ({%<lex>adj.</lex>%}) is a gloss, not a new
+  // section. Starting or ending the <div> inside an <i> breaks the XML, so
+  // italic elements are skipped, or taken whole when they follow a <lex>.
+  $line = preg_replace('~<i>(?:(?!</i>).)*</i>(*SKIP)(*F)|<lex.*?</lex>(?:<i>(?:(?!</i>).)*</i>|(?!<lex|<i>|<div|</body>).)*~s', '<div n="1">$0</div>', $line);
  }
   // chg_markup currently only applies to gra dictionary
   // Nov. 2024. Also used in mw dictionary
@@ -366,6 +369,9 @@ class BasicAdjust {
    $line = preg_replace('|\.²([0-9]+)|', '\1', $line);
    $line = preg_replace('| *\.²([a-z]+)|', '</div><div n="2">\1', $line);
    $line = preg_replace('| *<ab( n=[\x27\x22][^\x27\x22]*[\x27\x22])?>E\.</ab>|', '</div><div n="1"><ab\1>E.</ab>', $line);
+   // #160: an entry with no <lex> has no open <div>, so the rules above
+   // leave a stray </div>; move that close to the end of the body.
+   $line = preg_replace('~^((?:(?!<div).)*)</div>(<div .*)</body>~s', '\1\2</div></body>', $line);
   }
   if ($this->getParms->dict == "mw")  {
    // 11-13-2018 make bold abbreviations following <div n="vp">
