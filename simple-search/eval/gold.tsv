@@ -80,3 +80,5 @@ dharma	iast	pw	Darma	cross-dict PW IAST
 veda	default	ap90	veda	cross-dict AP90 exact
 kṛṣṇa	iast	ap90	kfzRa	cross-dict AP90 IAST
 yoga	default	cae	yoga	cross-dict CAE exact
+prauga	default	mw	prauga	vowels in hiatus (issue #38); user-word-first keeps literal prOga at rank 1, as with rama	aspirational
+titau	default	mw	titau	vowels in hiatus (issue #38)
