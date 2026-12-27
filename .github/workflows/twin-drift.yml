@@ -32,7 +32,7 @@ permissions:
   contents: read
 
 env:
-  WEBSAN_REF: main
+  WEBSAN_REF: eff83fec959c3cb57e8dad6c014ca16d75211459
 
 jobs:
   twin-drift:
