@@ -252,13 +252,13 @@ class BasicAdjust {
 			"mw", "mw72", "pe", "pui", "pwg","pw","pwkvn",
 			"stc", "vei", "lan","ap","lrv");
   if (in_array($this->getParms->dict, $dicts_with_h)) {
-   $line = preg_replace("|<key2>(.*?)<hom>.*?</hom>(.*?<body>)|","<key2>$1$2",$line);
+   $line = preg_replace("~<key2>((?:(?!<body>).)*?)<hom>(?:(?!<body>).)*?</hom>((?:(?!<body>).)*<body>)~","<key2>$1$2",$line);
   }
   //
   if (in_array($this->getParms->dict, array("mw","md"))) {
    $line = $this->move_L_mw($line);
    # remove <hom>X</hom> within head portion
-   $line = preg_replace("|<key2>(.*?)<hom>.*?</hom>(.*?<body>)|","<key2>$1$2",$line); 
+   $line = preg_replace("~<key2>((?:(?!<body>).)*?)<hom>(?:(?!<body>).)*?</hom>((?:(?!<body>).)*<body>)~","<key2>$1$2",$line);
    # remove space after sqrt 
    $line = preg_replace("|√ |u","√",$line); # experiment of 12/25/2019
   }
