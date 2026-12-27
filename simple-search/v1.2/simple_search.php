@@ -596,6 +596,16 @@ class Simple_Search{
   $y =  preg_replace('/[^a-zA-Z|~]/','',$x);
   return $y;
  }
+ public function strip_accents($word) {
+  // 27-12-2026. roman_slp1.xml knows accents only as separate combining marks
+  // (U+0300, U+0301). A letter with a built-in accent, such as U+00E1, had no
+  // rule and was dropped: 'árīḍha' was read as 'rīḍha'.
+  // A circumflex marks a long vowel in the older books.
+  return strtr($word, array(
+   'á'=>'a','à'=>'a','é'=>'e','è'=>'e','í'=>'i','ì'=>'i',
+   'ó'=>'o','ò'=>'o','ú'=>'u','ù'=>'u','ḗ'=>'e','ḕ'=>'e','ṓ'=>'o','ṑ'=>'o',
+   'â'=>'ā','î'=>'ī','û'=>'ū','ê'=>'e','ô'=>'o'));
+ }
  public function convert_nonascii($wordin) {
   $input_simple=$this->input_simple;
   // Step1: deal with specific transcodings from $input_simple
@@ -626,7 +636,8 @@ class Simple_Search{
    // transcoder files use 'roman' instead of 'iast'
    // v1.2 M4 (Fix E2): case-fold IAST so capitalized words (e.g. Śiva, Ṛgveda) transcode.
    $wordin = mb_strtolower($wordin, 'UTF-8');
-   $wordin1 = transcoder_processString($wordin,'roman','slp1');
+   $wordin1 = $this->strip_accents(mb_strtolower($wordin, 'UTF-8'));
+   $wordin1 = transcoder_processString($wordin1,'roman','slp1');
    $wordin2 = $this->clean_slp1($wordin1);
    return $wordin2;
   }
@@ -657,7 +668,7 @@ class Simple_Search{
   
   // $wordin might have letters with diacritics.
   // We will lower-case the string first. Try to handle diacritics.
-  $wordin0 = mb_strtolower($wordin, 'UTF-8');
+  $wordin0 = $this->strip_accents(mb_strtolower($wordin, 'UTF-8'));
   // some letters are not in 'roman', but are in 'slp1'
   $wordin0 = $this->clean_default($wordin0);
   // converting from 'roman'
