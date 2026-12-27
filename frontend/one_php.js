@@ -1,30 +1,36 @@
 
 
+// One tab: a radio button, its label and the panel that css shows when it is checked.
+function makeTab(id, label, body, checked) {
+	return '<input type="radio" name="tabs" id="' + id + '"' + (checked ? ' checked="checked"' : '') + '>'
+		+ '<label for="' + id + '">' + label + '</label>'
+		+ '<div class="tab">' + body + '</div>';
+}
+
+// The first tab, ALL, shows the results of every dictionary on one page (COLOGNE#403).
+// It is left out when only one dictionary has results.
 function generateTab(data) {
-	x = '';
-	var starter = 0;
-    console.log('generateTab: data=',data);
-	for (dict in data){
-	block2 = data[dict];
-	if(block2.length > 0) {
-		if (starter == 0){
-			x += '<input type="radio" name="tabs" id="' + dict + '" checked="checked">';
+	var all = '';
+	var tabs = [];
+	console.log('generateTab: data=',data);
+	for (var dict in data){
+		var block2 = data[dict];
+		if (block2.length == 0) {continue;}
+		var body = '';
+		for (var i in block2) {
+			var block1 = block2[i];
+			body += '<h2>' + block1.lnum + '</h2>';
+			body += '<p>' + block1.key2 + ' ' + block1.pc + '<p><br/>';
+			body += block1.modifiedtext;
+			body += '<hr></hr>';
 		}
-		else{
-			x += '<input type="radio" name="tabs" id="' + dict + '">';
-		}
-		x += '<label for="'+ dict + '">' + dict.toUpperCase() + '</label>';
-		x += '<div class="tab">';
-		for (i in block2) {
-			block1 = block2[i];
-			x += '<h2>' + block1.lnum + '</h2>';
-			x += '<p>' + block1.key2 + ' ' + block1.pc + '<p><br/>';
-			x += block1.modifiedtext;
-			x += '<hr></hr>'
-			}
-		x += '</div>';
-		starter = 1;
-		}
+		all += '<h1>' + dict.toUpperCase() + '</h1>' + body;
+		tabs.push([dict, body]);
+	}
+	var single = tabs.length == 1;
+	var x = (tabs.length > 1) ? makeTab('tab_all', 'ALL', all, true) : '';
+	for (var tab of tabs) {
+		x += makeTab(tab[0], tab[0].toUpperCase(), tab[1], single);
 	}
 	return x;
 }
