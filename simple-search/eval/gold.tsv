@@ -89,3 +89,6 @@ titau	default	mw	titau	vowels in hiatus (issue #38)
 аюрведа	default	mw	Ayurveda	Cyrillic ю
 санскрита	default	mw	saMskfta	Cyrillic н before a sibilant; v1.1 ranks saMskartf first	aspirational
 alamkara	default	mw	alaMkAra	nasal written m before k (COLOGNE#171)
+# --- accented letters (27-12-2026) ---
+agní	default	mw	agni	letter with a built-in accent
+devá	default	mw	deva	letter with a built-in accent
