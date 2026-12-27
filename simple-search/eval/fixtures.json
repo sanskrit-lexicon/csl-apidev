@@ -1,5 +1,6 @@
 {
   "_note": "Cached live getword_list_1.0.php responses (dict|input|key -> ordered dicthw list). dict=mw, output=iast, captured 2026-06-11 from the v1.1 endpoint (wf0 ranking). Regenerate/extend with: python eval_search.py --live (then save the live lists here).",
+  "_note_local": "mw|default|prauga and mw|default|titau are NOT live responses: captured 2026-12-27 from the v1.1 code of issue #38, run locally on a headword list built from csl-orig. Replace them with live lists once the server has that code.",
   "mw|default|agni": [
     "agni"
   ],
@@ -232,5 +233,12 @@
   ],
   "cae|default|yoga": [
     "yoga"
+  ],
+  "mw|default|prauga": [
+    "prOga",
+    "prauga"
+  ],
+  "mw|default|titau": [
+    "titau"
   ]
 }

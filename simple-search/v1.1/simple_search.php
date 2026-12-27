@@ -35,8 +35,9 @@ class Simple_Search{
    ["a","A"], // This removes the anirdAhuka problem
    ["i","I"],
    ["u","U"], 
-   ["o","O"],
-   ["e","E"],
+   // "au", "ai": vowels in hiatus, e.g. prauga, titau (issue #38)
+   ["o","O","au"],
+   ["e","E","ai"],
    ["r","f","F","ri","ar","ru","rI","R","RI"],
    ["l","x","X","lri"],
    
@@ -45,7 +46,7 @@ class Simple_Search{
    ["S","z","s","zh","sh"],
    ["b","v"],
    ["k","K"],
-   ["g","G"],
+   ["g","G","gh"],  // gh: g + h, e.g. prAghAra (issue #38)
    ["c","C","Ch","ch","cC"],
    ["j","J"],
    ["jy","jY"],
