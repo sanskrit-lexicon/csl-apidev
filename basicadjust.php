@@ -252,13 +252,19 @@ class BasicAdjust {
 			"mw", "mw72", "pe", "pui", "pwg","pw","pwkvn",
 			"stc", "vei", "lan","ap","lrv");
   if (in_array($this->getParms->dict, $dicts_with_h)) {
-   $line = preg_replace("|<key2>(.*?)<hom>.*?</hom>(.*?<body>)|","<key2>$1$2",$line);
+   // H9388: tempered dots ((?:(?!<body>).)*) bound every span to the head.
+   // The old lazy .*? walked the whole body when the header had no <hom>,
+   // hit the PCRE backtrack limit, and preg_replace returned null
+   // (pwg kim, vart). Group positions ($1/$2) unchanged.
+   $line = preg_replace("|<key2>((?:(?!<body>).)*?)<hom>(?:(?!<body>).)*?</hom>((?:(?!<body>).)*?<body>)|","<key2>$1$2",$line);
   }
   //
   if (in_array($this->getParms->dict, array("mw","md"))) {
    $line = $this->move_L_mw($line);
    # remove <hom>X</hom> within head portion
-   $line = preg_replace("|<key2>(.*?)<hom>.*?</hom>(.*?<body>)|","<key2>$1$2",$line); 
+   # H9388: tempered dots keep the match inside the head (see block above);
+   # old lazy .*? hit the backtrack limit on hom-less headers → null.
+   $line = preg_replace("|<key2>((?:(?!<body>).)*?)<hom>(?:(?!<body>).)*?</hom>((?:(?!<body>).)*?<body>)|","<key2>$1$2",$line);
    # remove space after sqrt 
    $line = preg_replace("|√ |u","√",$line); # experiment of 12/25/2019
   }
