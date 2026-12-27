@@ -579,8 +579,11 @@ class Simple_Search{
    return $wordin2;
   }
   // 03-01-2023.  detect cyrillic (e.g. Russian)by converting to slp1
-  $wordin1 = transcoder_processString($wordin,'cyrillic','slp1');
-  if ($wordin1 != $wordin) {
+  // 27-12-2026. lower-case first: only the vowels have capitals in the table,
+  // so 'Шива' lost its first letter.
+  $wordlc = mb_strtolower($wordin, 'UTF-8');
+  $wordin1 = transcoder_processString($wordlc,'cyrillic','slp1');
+  if ($wordin1 != $wordlc) {
    // Assume $wordin is spelled in cyrillic
    $wordin2 = $this->clean_slp1($wordin1);
    return $wordin2;
