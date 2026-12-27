@@ -1,6 +1,6 @@
 {
   "_note": "Cached live getword_list_1.0.php responses (dict|input|key -> ordered dicthw list). dict=mw, output=iast, captured 2026-06-11 from the v1.1 endpoint (wf0 ranking). Regenerate/extend with: python eval_search.py --live (then save the live lists here).",
-  "_note_local": "mw|default|prauga and mw|default|titau are NOT live responses: captured 2026-12-27 from the v1.1 code of issue #38, run locally on a headword list built from csl-orig. Replace them with live lists once the server has that code.",
+  "_note_local": "mw|default|prauga and mw|default|titau are NOT live responses: captured 2026-12-27 from the v1.1 code of issue #38, run locally on a headword list built from csl-orig. Replace them with live lists once the server has that code. The same holds for the Cyrillic entries and mw|default|alamkara: captured 2026-12-27 from the v1.1 code of the Cyrillic fix (COLOGNE#404), run locally on the full hwnorm1 headword list.",
   "mw|default|agni": [
     "agni"
   ],
@@ -240,5 +240,26 @@
   ],
   "mw|default|titau": [
     "titau"
+  ],
+  "mw|default|Яджнавалкья": [
+    "yAjYavalkya"
+  ],
+  "mw|default|Вишну": [
+    "vizRu"
+  ],
+  "mw|default|джняна": [
+    "jYAna",
+    "jYAnA",
+    "jyAna"
+  ],
+  "mw|default|аюрведа": [
+    "Ayurveda"
+  ],
+  "mw|default|санскрита": [
+    "saMskartf",
+    "saMskfta"
+  ],
+  "mw|default|alamkara": [
+    "alaMkAra"
   ]
 }

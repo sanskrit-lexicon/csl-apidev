@@ -573,7 +573,10 @@ class Simple_Search{
   }
   try {
    $sql = "SELECT * from hwnorm1c where key LIKE :pat LIMIT 1;";
-   $matches = $this->dalnorm->get($sql, array(':pat' => $word . '%'));
+   // The keys never have M before a stop (alaMkAra is stored as alaNkAra),
+   // so a prefix ending in M is checked without it.
+   $probe = preg_replace('/M$/','',$norm);
+   $matches = $this->dalnorm->get($sql, array(':pat' => $probe . '%'));
    $nmatches = count($matches);
    if ($nmatches == 0) {
     return false;
@@ -642,8 +645,11 @@ class Simple_Search{
    return $wordin2;
   }
   // 03-01-2023.  detect cyrillic (e.g. Russian)by converting to slp1
-  $wordin1 = transcoder_processString($wordin,'cyrillic','slp1');
-  if ($wordin1 != $wordin) {
+  // 27-12-2026. lower-case first: only the vowels have capitals in the table,
+  // so 'Шива' lost its first letter.
+  $wordlc = mb_strtolower($wordin, 'UTF-8');
+  $wordin1 = transcoder_processString($wordlc,'cyrillic','slp1');
+  if ($wordin1 != $wordlc) {
    // Assume $wordin is spelled in cyrillic
    $wordin2 = $this->clean_slp1($wordin1);
    return $wordin2;

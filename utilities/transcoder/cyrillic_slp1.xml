@@ -19,7 +19,6 @@
 <e> <s>INIT</s> <in>о</in> <out>o</out> <next>INIT</next></e>
 <e> <s>INIT</s> <in>ау</in> <out>O</out> <next>INIT</next></e>
 <e> <s>INIT</s> <in>О</in> <out>O</out> <next>INIT</next></e>
-<e> <s>INIT</s> <in>н</in> <out>M</out> <next>INIT</next></e>
 <e> <s>INIT</s> <in>х</in> <out>H</out> <next>INIT</next></e>
 
 <e> <s>INIT</s> <in>к</in> <out>k</out> <next>INIT</next></e>
@@ -38,7 +37,7 @@
 <e> <s>INIT</s> <in>тх</in> <out>W</out> <next>INIT</next></e>
 <e> <s>INIT</s> <in>д</in> <out>q</out> <next>INIT</next></e>
 <e> <s>INIT</s> <in>дх</in> <out>Q</out> <next>INIT</next></e>
-<e> <s>INIT</s> <in>н</in> <out>R</out> <next>INIT</next></e>   <!-- compare anusvara -->
+<!-- н is n only (see below). Simple search tries the other nasals itself. -->
 
 <e> <s>INIT</s> <in>т</in> <out>t</out> <next>INIT</next></e>  <!-- all same as palatal! -->
 <e> <s>INIT</s> <in>тх</in> <out>T</out> <next>INIT</next></e>
@@ -69,9 +68,21 @@
 <!-- extra rules
 <e> <s>INIT</s> <in></in> <out></out> <next>INIT</next></e>
  -->
-<e> <s>INIT</s> <in>джня</in> <out>jY</out> <next>INIT</next></e>
+<e> <s>INIT</s> <in>джня</in> <out>jYa</out> <next>INIT</next></e>
+<e> <s>INIT</s> <in>джнья</in> <out>jYa</out> <next>INIT</next></e>
+<!-- 27-12-2026: letters that were missing, so that they were dropped from the word -->
+<e> <s>INIT</s> <in>я</in> <out>ya</out> <next>INIT</next></e>
+<e> <s>INIT</s> <in>ю</in> <out>yu</out> <next>INIT</next></e>
+<e> <s>INIT</s> <in>ё</in> <out>yo</out> <next>INIT</next></e>
+<e> <s>INIT</s> <in>ы</in> <out>i</out> <next>INIT</next></e>
+<e> <s>INIT</s> <in>ф</in> <out>P</out> <next>INIT</next></e>
+<e> <s>INIT</s> <in>щ</in> <out>S</out> <next>INIT</next></e>
+<!-- before a sibilant the nasal is anusvara: saMskfta, hiMsA -->
+<e> <s>INIT</s> <in>нс</in> <out>Ms</out> <next>INIT</next></e>
+<e> <s>INIT</s> <in>нш</in> <out>MS</out> <next>INIT</next></e>
 <!-- ignore these cyrillic characters -->
 <e> <s>INIT</s> <in>ь</in> <out></out> <next>INIT</next></e>  
+<e> <s>INIT</s> <in>ъ</in> <out></out> <next>INIT</next></e>
 
 
 </fsm>

@@ -214,25 +214,13 @@ return array (
       array (
         0 => 'INIT',
       ),
-      'in' => 'н',
-      'out' => 'M',
-      'next' => 'INIT',
-      'inraw' => 'н',
-      'outraw' => 'M',
-    ),
-    18 => 
-    array (
-      'starts' => 
-      array (
-        0 => 'INIT',
-      ),
       'in' => 'х',
       'out' => 'H',
       'next' => 'INIT',
       'inraw' => 'х',
       'outraw' => 'H',
     ),
-    19 => 
+    18 => 
     array (
       'starts' => 
       array (
@@ -244,7 +232,7 @@ return array (
       'inraw' => 'к',
       'outraw' => 'k',
     ),
-    20 => 
+    19 => 
     array (
       'starts' => 
       array (
@@ -256,7 +244,7 @@ return array (
       'inraw' => 'кх',
       'outraw' => 'K',
     ),
-    21 => 
+    20 => 
     array (
       'starts' => 
       array (
@@ -268,7 +256,7 @@ return array (
       'inraw' => 'г',
       'outraw' => 'g',
     ),
-    22 => 
+    21 => 
     array (
       'starts' => 
       array (
@@ -280,7 +268,7 @@ return array (
       'inraw' => 'гх',
       'outraw' => 'G',
     ),
-    23 => 
+    22 => 
     array (
       'starts' => 
       array (
@@ -292,7 +280,7 @@ return array (
       'inraw' => 'Н',
       'outraw' => 'N',
     ),
-    24 => 
+    23 => 
     array (
       'starts' => 
       array (
@@ -304,7 +292,7 @@ return array (
       'inraw' => 'ч',
       'outraw' => 'c',
     ),
-    25 => 
+    24 => 
     array (
       'starts' => 
       array (
@@ -316,7 +304,7 @@ return array (
       'inraw' => 'чх',
       'outraw' => 'C',
     ),
-    26 => 
+    25 => 
     array (
       'starts' => 
       array (
@@ -328,7 +316,7 @@ return array (
       'inraw' => 'дж',
       'outraw' => 'j',
     ),
-    27 => 
+    26 => 
     array (
       'starts' => 
       array (
@@ -340,7 +328,7 @@ return array (
       'inraw' => 'джх',
       'outraw' => 'J',
     ),
-    28 => 
+    27 => 
     array (
       'starts' => 
       array (
@@ -352,7 +340,7 @@ return array (
       'inraw' => 'нь',
       'outraw' => 'Y',
     ),
-    29 => 
+    28 => 
     array (
       'starts' => 
       array (
@@ -364,7 +352,7 @@ return array (
       'inraw' => 'т',
       'outraw' => 'w',
     ),
-    30 => 
+    29 => 
     array (
       'starts' => 
       array (
@@ -376,7 +364,7 @@ return array (
       'inraw' => 'тх',
       'outraw' => 'W',
     ),
-    31 => 
+    30 => 
     array (
       'starts' => 
       array (
@@ -388,7 +376,7 @@ return array (
       'inraw' => 'д',
       'outraw' => 'q',
     ),
-    32 => 
+    31 => 
     array (
       'starts' => 
       array (
@@ -400,19 +388,7 @@ return array (
       'inraw' => 'дх',
       'outraw' => 'Q',
     ),
-    33 => 
-    array (
-      'starts' => 
-      array (
-        0 => 'INIT',
-      ),
-      'in' => 'н',
-      'out' => 'R',
-      'next' => 'INIT',
-      'inraw' => 'н',
-      'outraw' => 'R',
-    ),
-    34 => 
+    32 => 
     array (
       'starts' => 
       array (
@@ -424,7 +400,7 @@ return array (
       'inraw' => 'т',
       'outraw' => 't',
     ),
-    35 => 
+    33 => 
     array (
       'starts' => 
       array (
@@ -436,7 +412,7 @@ return array (
       'inraw' => 'тх',
       'outraw' => 'T',
     ),
-    36 => 
+    34 => 
     array (
       'starts' => 
       array (
@@ -448,7 +424,7 @@ return array (
       'inraw' => 'д',
       'outraw' => 'd',
     ),
-    37 => 
+    35 => 
     array (
       'starts' => 
       array (
@@ -460,7 +436,7 @@ return array (
       'inraw' => 'дх',
       'outraw' => 'D',
     ),
-    38 => 
+    36 => 
     array (
       'starts' => 
       array (
@@ -472,7 +448,7 @@ return array (
       'inraw' => 'н',
       'outraw' => 'n',
     ),
-    39 => 
+    37 => 
     array (
       'starts' => 
       array (
@@ -484,7 +460,7 @@ return array (
       'inraw' => 'п',
       'outraw' => 'p',
     ),
-    40 => 
+    38 => 
     array (
       'starts' => 
       array (
@@ -496,7 +472,7 @@ return array (
       'inraw' => 'пх',
       'outraw' => 'P',
     ),
-    41 => 
+    39 => 
     array (
       'starts' => 
       array (
@@ -508,7 +484,7 @@ return array (
       'inraw' => 'б',
       'outraw' => 'b',
     ),
-    42 => 
+    40 => 
     array (
       'starts' => 
       array (
@@ -520,7 +496,7 @@ return array (
       'inraw' => 'бх',
       'outraw' => 'B',
     ),
-    43 => 
+    41 => 
     array (
       'starts' => 
       array (
@@ -532,7 +508,7 @@ return array (
       'inraw' => 'м',
       'outraw' => 'm',
     ),
-    44 => 
+    42 => 
     array (
       'starts' => 
       array (
@@ -544,7 +520,7 @@ return array (
       'inraw' => 'й',
       'outraw' => 'y',
     ),
-    45 => 
+    43 => 
     array (
       'starts' => 
       array (
@@ -556,7 +532,7 @@ return array (
       'inraw' => 'р',
       'outraw' => 'r',
     ),
-    46 => 
+    44 => 
     array (
       'starts' => 
       array (
@@ -568,7 +544,7 @@ return array (
       'inraw' => 'л',
       'outraw' => 'l',
     ),
-    47 => 
+    45 => 
     array (
       'starts' => 
       array (
@@ -580,7 +556,7 @@ return array (
       'inraw' => 'в',
       'outraw' => 'v',
     ),
-    48 => 
+    46 => 
     array (
       'starts' => 
       array (
@@ -592,7 +568,7 @@ return array (
       'inraw' => 'ш',
       'outraw' => 'S',
     ),
-    49 => 
+    47 => 
     array (
       'starts' => 
       array (
@@ -604,7 +580,7 @@ return array (
       'inraw' => 'ш',
       'outraw' => 'z',
     ),
-    50 => 
+    48 => 
     array (
       'starts' => 
       array (
@@ -616,7 +592,7 @@ return array (
       'inraw' => 'с',
       'outraw' => 's',
     ),
-    51 => 
+    49 => 
     array (
       'starts' => 
       array (
@@ -628,19 +604,127 @@ return array (
       'inraw' => 'х',
       'outraw' => 'h',
     ),
-    52 => 
+    50 => 
     array (
       'starts' => 
       array (
         0 => 'INIT',
       ),
       'in' => 'джня',
-      'out' => 'jY',
+      'out' => 'jYa',
       'next' => 'INIT',
       'inraw' => 'джня',
-      'outraw' => 'jY',
+      'outraw' => 'jYa',
+    ),
+    51 => 
+    array (
+      'starts' => 
+      array (
+        0 => 'INIT',
+      ),
+      'in' => 'джнья',
+      'out' => 'jYa',
+      'next' => 'INIT',
+      'inraw' => 'джнья',
+      'outraw' => 'jYa',
+    ),
+    52 => 
+    array (
+      'starts' => 
+      array (
+        0 => 'INIT',
+      ),
+      'in' => 'я',
+      'out' => 'ya',
+      'next' => 'INIT',
+      'inraw' => 'я',
+      'outraw' => 'ya',
     ),
     53 => 
+    array (
+      'starts' => 
+      array (
+        0 => 'INIT',
+      ),
+      'in' => 'ю',
+      'out' => 'yu',
+      'next' => 'INIT',
+      'inraw' => 'ю',
+      'outraw' => 'yu',
+    ),
+    54 => 
+    array (
+      'starts' => 
+      array (
+        0 => 'INIT',
+      ),
+      'in' => 'ё',
+      'out' => 'yo',
+      'next' => 'INIT',
+      'inraw' => 'ё',
+      'outraw' => 'yo',
+    ),
+    55 => 
+    array (
+      'starts' => 
+      array (
+        0 => 'INIT',
+      ),
+      'in' => 'ы',
+      'out' => 'i',
+      'next' => 'INIT',
+      'inraw' => 'ы',
+      'outraw' => 'i',
+    ),
+    56 => 
+    array (
+      'starts' => 
+      array (
+        0 => 'INIT',
+      ),
+      'in' => 'ф',
+      'out' => 'P',
+      'next' => 'INIT',
+      'inraw' => 'ф',
+      'outraw' => 'P',
+    ),
+    57 => 
+    array (
+      'starts' => 
+      array (
+        0 => 'INIT',
+      ),
+      'in' => 'щ',
+      'out' => 'S',
+      'next' => 'INIT',
+      'inraw' => 'щ',
+      'outraw' => 'S',
+    ),
+    58 => 
+    array (
+      'starts' => 
+      array (
+        0 => 'INIT',
+      ),
+      'in' => 'нс',
+      'out' => 'Ms',
+      'next' => 'INIT',
+      'inraw' => 'нс',
+      'outraw' => 'Ms',
+    ),
+    59 => 
+    array (
+      'starts' => 
+      array (
+        0 => 'INIT',
+      ),
+      'in' => 'нш',
+      'out' => 'MS',
+      'next' => 'INIT',
+      'inraw' => 'нш',
+      'outraw' => 'MS',
+    ),
+    60 => 
     array (
       'starts' => 
       array (
@@ -650,6 +734,18 @@ return array (
       'out' => '',
       'next' => 'INIT',
       'inraw' => 'ь',
+      'outraw' => '',
+    ),
+    61 => 
+    array (
+      'starts' => 
+      array (
+        0 => 'INIT',
+      ),
+      'in' => 'ъ',
+      'out' => '',
+      'next' => 'INIT',
+      'inraw' => 'ъ',
       'outraw' => '',
     ),
   ),
@@ -671,18 +767,18 @@ return array (
       11 => 14,
       12 => 15,
       13 => 16,
-      14 => 17,
+      14 => 18,
       15 => 19,
       16 => 20,
       17 => 21,
       18 => 22,
-      19 => 23,
+      19 => 25,
       20 => 26,
       21 => 27,
-      22 => 28,
+      22 => 30,
       23 => 31,
-      24 => 32,
-      25 => 33,
+      24 => 34,
+      25 => 35,
       26 => 36,
       27 => 37,
       28 => 38,
@@ -690,30 +786,38 @@ return array (
       30 => 40,
       31 => 41,
       32 => 42,
-      33 => 43,
-      34 => 44,
-      35 => 46,
-      36 => 47,
-      37 => 52,
+      33 => 44,
+      34 => 45,
+      35 => 50,
+      36 => 51,
+      37 => 58,
+      38 => 59,
     ),
     '�' => 
     array (
       0 => 4,
       1 => 6,
       2 => 10,
-      3 => 18,
-      4 => 24,
-      5 => 25,
-      6 => 29,
-      7 => 30,
-      8 => 34,
-      9 => 35,
-      10 => 45,
-      11 => 48,
-      12 => 49,
-      13 => 50,
-      14 => 51,
-      15 => 53,
+      3 => 17,
+      4 => 23,
+      5 => 24,
+      6 => 28,
+      7 => 29,
+      8 => 32,
+      9 => 33,
+      10 => 43,
+      11 => 46,
+      12 => 47,
+      13 => 48,
+      14 => 49,
+      15 => 52,
+      16 => 53,
+      17 => 54,
+      18 => 55,
+      19 => 56,
+      20 => 57,
+      21 => 60,
+      22 => 61,
     ),
   ),
 );
