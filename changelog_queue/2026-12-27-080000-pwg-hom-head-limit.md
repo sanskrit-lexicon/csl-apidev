@@ -1,0 +1,1 @@
+- **Eight blank entries show again (PWG `kim`, `tAra`, `vart`; GRA `A`, `aBi`, `pari`, `pra`, `upa`):** the step in `basicadjust.php` that removes `<hom>` from the head now stops at `<body>`. Same change as in csl-websanlexicon.
