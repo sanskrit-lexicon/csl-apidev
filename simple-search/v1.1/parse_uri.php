@@ -11,7 +11,8 @@ function parse_uri($htaccess) {
            Otherwise slp1,..,itrans
    ACCENT: default from cookie if present, default = no.  values yes or (NOT yes)
  */
- $uri = $_SERVER['REQUEST_URI'];  
+ $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+ if (!is_string($uri)) { $uri = ''; }  
  //echo("uri = $uri<br/>\n");
  // delete up through /simple/
  $simplepat = "/$htaccess";

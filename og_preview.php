@@ -58,7 +58,10 @@ function og_preview_meta($parms, $matches) {
   $hw = $key;
  }
  $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
- $host = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : '';
+ $raw_host = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : '';
+ $allowed_hosts = array('www.sanskrit-lexicon.uni-koeln.de', 'sanskrit-lexicon.uni-koeln.de', 'localhost', '127.0.0.1');
+ $host_only = strtolower(preg_replace('/:[0-9]+$/', '', $raw_host));
+ $host = in_array($host_only, $allowed_hosts, true) ? $raw_host : 'www.sanskrit-lexicon.uni-koeln.de';
  $uri = isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '';
  $pageurl = $scheme . '://' . $host . $uri;
  $site = 'Cologne Digital Sanskrit Dictionaries';
@@ -92,11 +95,12 @@ function og_preview_meta($parms, $matches) {
   $dir = preg_replace('#/entry/[^/]+$#', '', $dir);
   $base = $scheme . '://' . $host . rtrim($dir, '/') . '/';
   $img = $base . 'og/' . $dictlower . '_' . og_preview_card_token($key) . '.png';
-  $lines[] = '<meta property="og:image" content="' . $img . '">';
+  $img_esc = htmlspecialchars($img, ENT_QUOTES, 'UTF-8');
+  $lines[] = '<meta property="og:image" content="' . $img_esc . '">';
   $lines[] = '<meta property="og:image:width" content="1200">';
   $lines[] = '<meta property="og:image:height" content="630">';
   $lines[] = '<meta name="twitter:card" content="summary_large_image">';
-  $lines[] = '<meta name="twitter:image" content="' . $img . '">';
+  $lines[] = '<meta name="twitter:image" content="' . $img_esc . '">';
  }
  return implode("\n", $lines) . "\n";
 }

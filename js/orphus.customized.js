@@ -179,10 +179,11 @@ orphus = (function () {
       wrapDiv("font-weight:bold;padding-bottom:0.2em",
         messageTable.intextmsg) +
       wrapDiv("padding:0 0 1em 1em",
-        _36.replace(leftSelTag,  leftTagRepl)
-          .replace(rightSelTag, rightTagRepl));
+        _36.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(leftSelTag.replace(/</g, '&lt;').replace(/>/g, '&gt;'), leftTagRepl)
+          .replace(rightSelTag.replace(/</g, '&lt;').replace(/>/g, '&gt;'), rightTagRepl));
 
-    var cookieEmailValue = getCookie('email') || '';
+    var cookieEmailValue = (getCookie('email') || '').replace(/&/g, '&amp;').replace(/'/g, '&#39;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     var buttons =
       wrapDiv("text-align:right",
         "<input type=\"button\" value=\"" + messageTable.send +

@@ -48,13 +48,17 @@ die() {
 
 echo "🔍 Checking latest release..."
 
-RELEASE_JSON=$(curl -sS -f --retry 3 "$API") \
+RELEASE_JSON=$(curl -sS -f --proto '=https' --proto-redir '=https' --retry 3 "$API") \
   || die "release query failed (curl could not reach $API) — network down or API blocked; refusing to guess"
 
 # grep exits 1 on no-match; that is an answer, not an error.
 LATEST_TAG=$(echo "$RELEASE_JSON" | grep '"tag_name"' | cut -d '"' -f 4 || true)
 if [ -z "$LATEST_TAG" ]; then
   die "no tag_name in the GitHub API response (rate limit, API change, or HTML error page). First 200 bytes: $(echo "$RELEASE_JSON" | head -c 200)"
+fi
+LATEST_TAG=$(printf '%s\n' "$LATEST_TAG" | head -n 1)
+if ! printf '%s' "$LATEST_TAG" | grep -Eq '^[A-Za-z0-9._-]+$' || [[ "$LATEST_TAG" == *..* ]]; then
+  die "refusing unsafe tag_name from GitHub API: $LATEST_TAG"
 fi
 
 if [ -f "$TAG_FILE" ]; then
@@ -76,11 +80,11 @@ for FILE in "${FILES[@]}"; do
   URL="$DOWNLOAD_BASE/$LATEST_TAG/$FILE"
 
   echo "📥 Downloading $FILE ..."
-  curl -L -f -sS --retry 3 -o "$STAGE_DIR/$FILE" "$URL" \
+  curl -L -f -sS --proto '=https' --proto-redir '=https' --retry 3 -o "$STAGE_DIR/$FILE" "$URL" \
     || die "download of $FILE failed (HTTP/network) — live sqlite untouched"
 
   # --- verification, BEFORE anything is staged (G11 step 2) ---
-  if curl -L -f -sS --retry 2 -o "$STAGE_DIR/expected.sha256" "$URL.sha256" 2>/dev/null; then
+  if curl -L -f -sS --proto '=https' --proto-redir '=https' --retry 2 -o "$STAGE_DIR/expected.sha256" "$URL.sha256" 2>/dev/null; then
     echo "🔐 Verifying sha256 ..."
     EXPECTED_HASH=$(awk '{print tolower($1); exit}' "$STAGE_DIR/expected.sha256")
     if [ -z "$EXPECTED_HASH" ]; then
@@ -98,12 +102,18 @@ for FILE in "${FILES[@]}"; do
         || die "sha256 MISMATCH for $FILE (expected $EXPECTED_HASH, got $ACTUAL_HASH) — live sqlite untouched"
       echo "   sha256 OK"
     else
-      echo "   no sha256 tool on host — falling back to zip integrity check"
+      if [ "${ALLOW_UNVERIFIED_SQLITE:-0}" != "1" ]; then
+        die "no sha256sum/shasum tool available to verify $FILE — set ALLOW_UNVERIFIED_SQLITE=1 to override"
+      fi
+      echo "   ALLOW_UNVERIFIED_SQLITE=1 — falling back to zip integrity check"
       unzip -t "$STAGE_DIR/$FILE" >/dev/null \
         || die "zip integrity check FAILED for $FILE — live sqlite untouched"
     fi
   else
-    echo "🔐 No published sha256 asset — verifying with unzip -t ..."
+    if [ "${ALLOW_UNVERIFIED_SQLITE:-0}" != "1" ]; then
+      die "failed to download sha256 checksum for $FILE — set ALLOW_UNVERIFIED_SQLITE=1 to override"
+    fi
+    echo "🔐 ALLOW_UNVERIFIED_SQLITE=1 — verifying with unzip -t ..."
     unzip -t "$STAGE_DIR/$FILE" >/dev/null \
       || die "zip integrity check FAILED for $FILE — live sqlite untouched"
   fi

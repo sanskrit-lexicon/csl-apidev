@@ -32,8 +32,14 @@ class GetwordXmlClass {
    if ($getParms->keyMissing) {
     $ans = array('dict'=>$dict,'status'=>400,
       'error'=>"required parameter 'key' is missing");
-    $this->json = json_encode($ans);
+    $this->json = json_encode($ans, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
     $this->status = 400;
+    return;
+   }
+   if ($getParms->status !== 200) {
+    $ans = array('dict'=>'','status'=>404,'error'=>'unknown dictionary');
+    $this->json = json_encode($ans, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+    $this->status = 404;
     return;
    }
    $dal = new Dal($dict);
@@ -57,13 +63,18 @@ class GetwordXmlClass {
   if(isset($_REQUEST['lnum'])) { # 12-31-2019. for api
    $lnum = $_REQUEST['lnum']; 
    $matches = $dal->get2($lnum,$lnum);
-  }else if (isset($_REQUEST['regex'])) { 
-   $regex = $_REQUEST['regex']; 
-   # for sqlite regex
-   $sqlite_regex = str_replace("*","%",$regex);
-   $sqlite_regex = preg_replace('/\?/','_',$sqlite_regex);
-   $max = 100;   ## throttle
-   $matches = $dal->get3b($sqlite_regex,$max);
+  }else if (isset($_REQUEST['regex']) && is_string($_REQUEST['regex'])) { 
+   $regex = mb_substr($_REQUEST['regex'], 0, 100, 'UTF-8');
+   // Escape literal SQL LIKE wildcards before converting glob * and ?
+   $escaped = str_replace(array('\\', '%', '_'), array('\\\\', '\\%', '\\_'), $regex);
+   $wc_count = substr_count($escaped, '*') + substr_count($escaped, '?');
+   if ($wc_count > 4) {
+    $matches = array();
+   } else {
+    $sqlite_regex = str_replace(array('*', '?'), array('%', '_'), $escaped);
+    $max = 100;   ## throttle
+    $matches = $dal->get3b($sqlite_regex,$max);
+   }
   }else {
    $matches= $dal->get1_xml($key); 
   }
@@ -103,7 +114,7 @@ class GetwordXmlClass {
    $ans['html']=$table2;
    $ans['status']= 200; // OK
   }
-  $json = json_encode($ans);
+  $json = json_encode($ans, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
   $this->json = $json;
   $this->status = $ans['status'];
  }

@@ -29,11 +29,11 @@ function getword_batch_call(bool $emit = true) {
  // getword.php, so cap it defensively -- callers needing more should
  // issue another batch, not overload a single request.
  $max_keys = 200;
- $keysParam = (isset($_REQUEST['keys']) && is_string($_REQUEST['keys'])) ? $_REQUEST['keys'] : '';
+ $keysParam = (isset($_REQUEST['keys']) && is_string($_REQUEST['keys'])) ? substr($_REQUEST['keys'], 0, 8192) : '';
  $keys = array_filter(array_map('trim', explode(',', $keysParam)), function($k) {
   return $k !== '';
  });
- $keys = array_slice(array_values($keys), 0, $max_keys);
+ $keys = array_slice(array_values(array_unique($keys)), 0, $max_keys);
 
  // Build Parm once for the batch and clone per key via withKey()
  // instead of mutating $_REQUEST['key'] in the loop.
@@ -78,11 +78,12 @@ function getword_batch_call(bool $emit = true) {
    // H4212: H3636 A10/A12 made record-level data anomalies throw; a batch
    // endpoint must degrade PER KEY (a 500 row) instead of letting one
    // malformed record fatal the whole response into broken JSON.
+   error_log('getword_batch error: ' . $e->getMessage());
    $results[] = array(
     'key' => $key,
     'status' => 500,
     'html' => '',
-    'error' => $e->getMessage(),
+    'error' => 'internal server error',
    );
   }
  }

@@ -69,6 +69,7 @@ function salt_query_to_slp1($parm, $query) {
 
 // ===== search: query -> array of Salt entries =====================================
 function salt_search_entries($parm, $field, $query, $query_type, $size) {
+  $size = max(1, min((int)$size, 100));
   $dict = $parm->dict;
   $output = isset($parm->filter) ? $parm->filter : 'deva';
   $entries = array();
@@ -89,7 +90,7 @@ function salt_search_keys($parm, $field, $query, $query_type, $size) {
     return array();
   }
   $slp = salt_query_to_slp1($parm, $query);
-  $max = ($size > 0) ? $size : 25;
+  $max = ($size > 0) ? min((int)$size, 100) : 25;
   $keys = array();
   switch ($query_type) {
     case 'term':                                   // exact headword (the transcoded query)
@@ -147,6 +148,7 @@ function salt_entries_for_key($key, $dict, $output = 'deva') {
   $_REQUEST['dict']  = $dict;
   $_REQUEST['key']   = $key;
   $_REQUEST['input'] = 'slp1';        // $key is already SLP1
+  unset($_REQUEST['transLit']);
   $gd = new Getword_data(false);      // false: keep the homonym number in <info>
   $matches    = $gd->matches;         // [key, lnum, "<info>...</info><body>...</body>"]
   $xmlmatches = $gd->xmlmatches;      // [key, lnum, displayXml]

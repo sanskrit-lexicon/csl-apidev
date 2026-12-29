@@ -25,7 +25,7 @@ class SaltGraphqlClass {
     $this->parm = new Parm();                       // dict from $_REQUEST['dict']
     // H1523: invalid JSON / empty body → null from json_decode; treat as empty map.
     // Non-array $vars would TypeError in resolveIds foreach under PHP 8+.
-    $raw   = file_get_contents('php://input');
+    $raw   = file_get_contents('php://input', false, null, 0, 65536);
     $body  = (is_string($raw) && $raw !== '') ? json_decode($raw, true) : null;
     if (!is_array($body)) {
       $body = array();
@@ -83,6 +83,7 @@ class SaltGraphqlClass {
   // ids(ids: [String])  — pass ids via variables until webonyx is wired
   private function resolveIds($vars) {
     $ids = (isset($vars['ids']) && is_array($vars['ids'])) ? $vars['ids'] : array();
+    $ids = array_slice(array_values(array_unique(array_filter($ids, 'is_string'))), 0, 100);
     $out = array();
     foreach ($ids as $id) {
       foreach (salt_entries_for_id($this->parm, $id) as $e) { $out[] = $e; }

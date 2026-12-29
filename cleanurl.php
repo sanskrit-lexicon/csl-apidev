@@ -48,7 +48,7 @@ function parse_cleanurl($uri, $whitelist) {
     $result['lnum'] = $seg1;
   } else {
     $result['matched'] = 'headword';
-    $result['key'] = urldecode($seg1);
+    $result['key'] = mb_substr(urldecode($seg1), 0, 200, 'UTF-8');
     $result['hom'] = (isset($segs[2]) && preg_match('/^\d+$/', $segs[2])) ? (int)$segs[2] : 1;
   }
   return $result;
@@ -60,7 +60,7 @@ function parse_cleanurl($uri, $whitelist) {
 function cleanurl_exact_key_records($dict, $key) {
   $dal = new Dal($dict);
   if (!$dal->status) { $dal->close(); return array(); }
-  $rows = $dal->get3($key);   // key LIKE 'key%' -- filter to the exact key below
+  $rows = $dal->get1($key);   // exact indexed lookup (avoids LIKE wildcard full-table scan)
   $dal->close();
   $exact = array();
   foreach ($rows as $r) { if ($r[0] === $key) { $exact[] = $r; } }

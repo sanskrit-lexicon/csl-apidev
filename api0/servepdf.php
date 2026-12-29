@@ -18,6 +18,7 @@ require_once('../servepdfClass.php');
 $temp = new ServepdfClass();
 $json = $temp->json;
 if (! isset($_REQUEST['pretty'])){
+ header('content-type: application/json; charset=utf-8');
  echo $json;
 }else {
  // H1523: pretty mode emits HTML; escape every dynamic field (request

@@ -14,7 +14,8 @@
 if (!function_exists('jsonp_callback_ok')) {
  function jsonp_callback_ok($callback) {
   return is_string($callback) &&
-   preg_match('/^[A-Za-z_$][A-Za-z0-9_$.]{0,127}$/', $callback) === 1;
+   strlen($callback) <= 128 &&
+   preg_match('/^[A-Za-z_$][A-Za-z0-9_$]*(?:\\.[A-Za-z_$][A-Za-z0-9_$]*)*\\z/', $callback) === 1;
  }
 }
 if (!function_exists('jsonp_reply')) {

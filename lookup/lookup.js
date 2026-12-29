@@ -196,7 +196,7 @@
     });
    }
    if (!res.ok) {
-    return { key: key, status: res.status, html: '<p>Network error (' + res.status + ') for ' + key + '</p>' };
+    return { key: key, status: res.status, html: '<p>Network error (' + res.status + ') for ' + String(key).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</p>' };
    }
    return { key: key, status: 200, html: fixCssPath(res.text) };
   });

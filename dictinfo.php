@@ -52,11 +52,16 @@ class DictInfo {
   $this->dictupper=strtoupper($dict);
   if (! isset(self::$dictyear[$this->dictupper])) {
    $this->dictstatus = 404;
-   $this->dicterr = "Unknown dictionary code: $dict";
-  }else {
-   $this->dictstatus = 200;
-   $this->dicterr = "";
+   $this->dicterr = "Unknown dictionary code";
+   $this->year = "";
+   $this->english = false;
+   $this->webpath = "";
+   $this->webparent = "";
+   $this->sqlitedir = "";
+   return;
   }
+  $this->dictstatus = 200;
+  $this->dicterr = "";
   if ((isset($_REQUEST['version'])) &&($_REQUEST['version'] == '1')) {
    // older version -- 2014 or 2013
    // dicts with no older scan (abch,acph,acsj,nmmb,fri) fall back to

@@ -21,7 +21,8 @@ class api0_hws0Class {
   $this->api0_hws0();
  }
  public function api0_hws0() {
-  dbgprint(true,"api0_hws0 begins\n");
+  $dbg = false;
+  dbgprint($dbg,"api0_hws0 begins\n");
   $this->basicOption = $this->getParms->basicOption;
   $temp = new Getword_data();
   $this->matches = $temp->matches;  # html
@@ -29,7 +30,7 @@ class api0_hws0Class {
   $xmlmatches = $temp->xmlmatches;
   $htmlmatches = $this->matches; // parallel to xmlmatches
   $nxml = count($xmlmatches);
-  dbgprint(true,"nxml=$nxml\n");
+  dbgprint($dbg,"nxml=$nxml\n");
   if ($nxml == 0) {
    $this->result['status'] = 404;
    $this->result['errorinfo']="No data found";
@@ -37,7 +38,7 @@ class api0_hws0Class {
   }
   // Fill $matches array (currently empty array)
   $nmatches = count($xmlmatches);
-  dbgprint(true,"nmatches=$nmatches<br/>\n");
+  dbgprint($dbg,"nmatches=$nmatches<br/>\n");
   $this->result['nmatches'] = $nmatches;
   $matches = array();
   for($i=0;$i<$nmatches;$i++) {
@@ -84,7 +85,7 @@ class api0_hws0Class {
    return $ans;
   }
   $info = $matches[1];
-  dbgprint(true,"info = $info\n");
+  dbgprint(false,"info = $info\n");
   $body = $matches[2];
   $ans['html']=$body;
   # $info is a colon-delimited sequence

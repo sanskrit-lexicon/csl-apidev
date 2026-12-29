@@ -31,12 +31,20 @@ class Dal {
    $this->dict = '';
   }
   $this->dbname = $dbname;
-  $this->dictinfo = new DictInfo($dict);
-  $sqlitedir = $this->dictinfo->sqlitedir;
+  $this->dictinfo = ($this->dict !== '') ? new DictInfo($this->dict) : new DictInfo('');
+  $sqlitedir = ($this->dict !== '' && $this->dictinfo->dictstatus === 200) ? $this->dictinfo->sqlitedir : '';
   if (isset($_REQUEST['dev']) && ($_REQUEST['dev'] == 'yes')) {
    $this->devFlag = True;
   }else {
    $this->devFlag = False;
+  }
+  if ($sqlitedir === '') {
+   $this->sqlitefile = '';
+   $this->tabname = $this->dict;
+   $this->tabid = 'key';
+   $this->status = false;
+   $this->file_db = null;
+   return;
   }
   if ($dbname == null) {
    $this->sqlitefile = "$sqlitedir/{$this->dict}.sqlite";
@@ -92,6 +100,7 @@ class Dal {
   if ($this->keydoc_file && file_exists($this->keydoc_file) && $this->devFlag) {
   try {
    $this->keydoc_db = new PDO('sqlite:' .$this->keydoc_file);
+   $this->keydoc_db->exec('PRAGMA query_only = ON;');
    $this->keydoc_db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
    dbgprint($dbg,"dal.php: opened " . $this->keydoc_file . "\n");
    #$this->status=true;
@@ -200,6 +209,9 @@ class Dal {
   $sql="select * from {$this->dict} where  $L1 <= lnum and lnum <= $L2  order by lnum";
   return $this->get($sql);
  }
+ private function escape_like($key) {
+  return str_replace(array('\\', '%', '_'), array('\\\\', '\\%', '\\_'), (string)$key);
+ }
  public function get3($key,$accept=null) {
   // returns an array of records, which start like $key (case-sensitive).
   // With $accept, returns only the first record for which $accept($rec) is
@@ -209,8 +221,8 @@ class Dal {
   }
   // Without this pragma LIKE cannot use the index on key: full table scan.
   $this->file_db->query("PRAGMA case_sensitive_like=true;");
-  $sql = "select * from {$this->dict} where key LIKE :pat order by lnum,rowid";
-  $params = array(':pat'=>$key . '%');
+  $sql = "select * from {$this->dict} where key LIKE :pat ESCAPE '\\' order by lnum,rowid";
+  $params = array(':pat'=>$this->escape_like($key) . '%');
   if ($accept === null) {
    return $this->get($sql,$params);
   }
@@ -238,11 +250,11 @@ class Dal {
   if ($db == null) {return array();}
   $pragma="PRAGMA case_sensitive_like=true;";
   $db->query($pragma);
-  $max = (int)$max; // LIMIT cannot be a bound parameter; force integer
-  $sql = " select * from {$this->keydoc_tabname} where {$this->keydoc_tabid} LIKE :pat LIMIT $max";
+  $max = max(1, (int)$max); // LIMIT cannot be a bound parameter; force positive integer
+  $sql = " select * from {$this->keydoc_tabname} where {$this->keydoc_tabid} LIKE :pat ESCAPE '\\' LIMIT $max";
   dbgprint($dbg,"get3a_keydoc: sql=$sql\n");
  $stmt = $db->prepare($sql);
- $stmt->execute(array(':pat'=>$key . '%'));
+ $stmt->execute(array(':pat'=>$this->escape_like($key) . '%'));
  $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
  dbgprint($dbg,"get3a_keydoc $key->" . count($rows) . "\n");
  $keys = array();
@@ -296,20 +308,22 @@ class Dal {
   dbgprint($dbg,"get3a: keydoc not available\n");
   
   $db = $this->file_db;
+  if (!$db) { return array(); }
   $pragma="PRAGMA case_sensitive_like=true;";
   $db->query($pragma);
-  $max = (int)$max; // LIMIT cannot be a bound parameter; force integer
-  $sql = " select * from {$this->dict} where key LIKE :pat order by lnum LIMIT $max";
-  return $this->get($sql,array(':pat'=>$key . '%'));
+  $max = max(1, (int)$max); // LIMIT cannot be a bound parameter; force positive integer
+  $sql = " select * from {$this->dict} where key LIKE :pat ESCAPE '\\' order by lnum LIMIT $max";
+  return $this->get($sql,array(':pat'=>$this->escape_like($key) . '%'));
  }
  public function prev_get3a($key,$max) {
   // returns an array of records, which start like $key
   // Setting a pragma must for case_sensitive
+  if (!$this->file_db) { return array(); }
   $pragma="PRAGMA case_sensitive_like=true;";
   $this->file_db->query($pragma);
-  $max = (int)$max; // LIMIT cannot be a bound parameter; force integer
-  $sql = " select * from {$this->dict} where key LIKE :pat order by lnum LIMIT $max";
-  return $this->get($sql,array(':pat'=>$key . '%'));
+  $max = max(1, (int)$max); // LIMIT cannot be a bound parameter; force positive integer
+  $sql = " select * from {$this->dict} where key LIKE :pat ESCAPE '\\' order by lnum LIMIT $max";
+  return $this->get($sql,array(':pat'=>$this->escape_like($key) . '%'));
  }
 
  public function get3b($key,$max) {
@@ -321,9 +335,10 @@ class Dal {
  The underscore _ wildcard matches any single character.
  Setting a pragma for case_sensitive
 */
+  if (!$this->file_db) { return array(); }
   $pragma="PRAGMA case_sensitive_like=true;";
   $this->file_db->query($pragma);
-  $max = (int)$max; // LIMIT cannot be a bound parameter; force integer
+  $max = max(1, (int)$max); // LIMIT cannot be a bound parameter; force positive integer
   // $key may already contain % / _ wildcards supplied by the caller.
   $sql = " select * from {$this->dict} where key LIKE :pat order by lnum LIMIT $max";
   return $this->get($sql,array(':pat'=>$key));

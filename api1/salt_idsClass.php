@@ -18,6 +18,7 @@ class SaltIdsClass {
       $this->json = json_encode(array('error' => "Missing or invalid parameter: 'ids'"));
       return;
     }
+    $ids = array_slice(array_values(array_unique(array_filter($ids, 'is_string'))), 0, 100);
     $entries = array();
     foreach ($ids as $id) {
       foreach (salt_entries_for_id($parm, $id) as $e) { $entries[] = $e; }
