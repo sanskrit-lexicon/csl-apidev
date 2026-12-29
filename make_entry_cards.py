@@ -171,7 +171,7 @@ def render(dictlower, key, sqlite_path=None):
         "getword.php?dict=%s&key=%s&input=slp1&output=iast"
         % (dictlower, urllib.parse.quote(key)))
     page_html = TEMPLATE.format(
-        dictlabel=dictlabel, deva=deva, iast=html.escape(iast),
+        dictlabel=html.escape(dictlabel), deva=html.escape(deva), iast=html.escape(iast),
         sense=html.escape(sense or (iast + " — Cologne entry")),
         url=entry_url)
     with open(TMP_HTML, "w", encoding="utf-8") as f:
