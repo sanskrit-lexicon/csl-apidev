@@ -1,4 +1,3 @@
-# coding=utf-8
 """make_entry_cards.py — Cologne-owned OG preview cards (1200x630 PNG) for
 dictionary entry pages (H6478 follow-up, MG ruling «make it now, similar to
 kosha» / «keep them separate»).
@@ -55,32 +54,30 @@ TMP_HTML = os.path.join(os.path.dirname(os.path.abspath(__file__)),
 
 def card_token(slp1_key):
     key = slp1_key.lower()
-    return re.sub(r"[^a-z0-9]", lambda m: "_%02x" % ord(m.group(0)), key)
+    return re.sub(r"[^a-z0-9]", lambda m: f"_{ord(m.group(0)):02x}", key)
 
 
 def record_from_sqlite(sqlite_path, dictlower, key):
  # Cologne-owned offline source: the dictionary's own sqlite (e.g.
  # ~/Documents/GitHub/mw/web/sqlite/mw.sqlite, table <dict>, columns
  # key/lnum/data; data = <H1><h>...<body>html</body>). No network involved.
- import json
  import sqlite3
  conn = sqlite3.connect(sqlite_path)
  try:
   cur = conn.execute(
-   'SELECT data FROM %s WHERE key = ? ORDER BY lnum LIMIT 1'
-   % dictlower, (key,))
+   f'SELECT data FROM {dictlower} WHERE key = ? ORDER BY lnum LIMIT 1',
+   (key,))
   row = cur.fetchone()
  finally:
   conn.close()
  if not row:
-  raise KeyError('no record for %s in %s' % (key, sqlite_path))
- url = 'sqlite:%s#%s' % (os.path.basename(sqlite_path), key)
+  raise KeyError(f'no record for {key} in {sqlite_path}')
+ url = f'sqlite:{os.path.basename(sqlite_path)}#{key}'
  return url, row[0]
 
 
 def fetch_entry(dictlower, key):
-    url = "%s?dict=%s&key=%s&input=slp1&output=iast" % (
-        BASE_URL, dictlower, urllib.parse.quote(key))
+    url = f"{BASE_URL}?dict={dictlower}&key={urllib.parse.quote(key)}&input=slp1&output=iast"
     # the host filters user agents: browser-like strings get 403/500, the
     # curl UA passes (probed 11-10-2026)
     last = None
@@ -90,7 +87,7 @@ def fetch_entry(dictlower, key):
         try:
             with urllib.request.urlopen(req, timeout=30) as resp:
                 return url, resp.read().decode("utf-8", "replace")
-        except Exception as e:  # host intermittently 403/500s; back off
+        except (TimeoutError, OSError) as e:  # host intermittently 403/500s; back off
             last = e
             time.sleep(2 * (attempt + 1))
     raise last
@@ -101,11 +98,11 @@ def parse_entry(page_html):
     headword = mh1.group(1).strip() if mh1 else ""
     # first display cell, record-ID tail dropped, tags stripped — mirrors
     # og_preview_description() in og_preview.php
-    mtd = re.search(r"<td class='display'[^>]*>(.*?)</td>", page_html, re.S)
+    mtd = re.search(r"<td class='display'[^>]*>(.*?)</td>", page_html, re.DOTALL)
     sense = ""
     if mtd:
         body = re.sub(r'<span class="lnum">.*?</span>', "", mtd.group(1),
-                      flags=re.S)
+                      flags=re.DOTALL)
         sense = re.sub(r"\s+", " ", strip_tags(body)).strip()
         if len(sense) > 200:
             cut = sense.find(" ", 180)
@@ -124,7 +121,7 @@ def clean_sense(s):
     return re.sub(r"\s+", " ", s).strip()
 
 
-TEMPLATE = u"""<!DOCTYPE html>
+TEMPLATE = """<!DOCTYPE html>
 <html><head><meta charset="UTF-8">
 <style>
 html,body {{ margin:0; padding:0; }}
@@ -155,37 +152,36 @@ html,body {{ margin:0; padding:0; }}
 
 def render(dictlower, key, sqlite_path=None):
     if sqlite_path:
-        url, page = record_from_sqlite(sqlite_path, dictlower, key)
-        page = re.search(r"<body>(.*)</body>", page, re.S).group(1)
+        _url, page = record_from_sqlite(sqlite_path, dictlower, key)
+        page = re.search(r"<body>(.*)</body>", page, re.DOTALL).group(1)
         headword = slp1_to_iast(key)
-        body = re.sub(r'<span class="lnum">.*?</span>', "", page, flags=re.S)
+        body = re.sub(r'<span class="lnum">.*?</span>', "", page, flags=re.DOTALL)
         sense = clean_sense(re.sub(r"\s+", " ", strip_tags(body)))
     else:
-        url, page = fetch_entry(dictlower, key)
+        _url, page = fetch_entry(dictlower, key)
         headword, sense = parse_entry(page)
     deva = slp1_to_devanagari(key)
     iast = headword or slp1_to_iast(key)
     dictlabel = dictlower.upper()
     entry_url = (
         "https://www.sanskrit-lexicon.uni-koeln.de/scans/awork/apidev/"
-        "getword.php?dict=%s&key=%s&input=slp1&output=iast"
-        % (dictlower, urllib.parse.quote(key)))
+        f"getword.php?dict={dictlower}&key={urllib.parse.quote(key)}&input=slp1&output=iast")
     page_html = TEMPLATE.format(
-        dictlabel=dictlabel, deva=deva, iast=html.escape(iast),
+        dictlabel=html.escape(dictlabel), deva=html.escape(deva), iast=html.escape(iast),
         sense=html.escape(sense or (iast + " — Cologne entry")),
         url=entry_url)
     with open(TMP_HTML, "w", encoding="utf-8") as f:
         f.write(page_html)
-    out = os.path.join(OUT_DIR, "%s_%s.png" % (dictlower, card_token(key)))
+    out = os.path.join(OUT_DIR, f"{dictlower}_{card_token(key)}.png")
     if os.path.exists(out):
         os.remove(out)
     cmd = [CHROME, "--headless", "--disable-gpu", "--hide-scrollbars",
            "--allow-file-access-from-files", "--window-size=1200,630",
-           "--virtual-time-budget=3000", "--screenshot=%s" % out,
-           "file://%s" % TMP_HTML]
+           "--virtual-time-budget=3000", f"--screenshot={out}",
+           f"file://{TMP_HTML}"]
     try:
         subprocess.run(cmd, capture_output=True, timeout=60,
-                       encoding="utf-8", errors="replace")
+                       encoding="utf-8", errors="replace", check=False)
     except subprocess.TimeoutExpired:
         print("CARD TIMEOUT", dictlower, key)
         return False
@@ -212,7 +208,7 @@ def main():
     if fails:
         print("FAILED:", ",".join(fails))
         return 1
-    print("%d cards OK (%s)" % (len(args.keys), dictlower))
+    print(f"{len(args.keys)} cards OK ({dictlower})")
     return 0
 
 
