@@ -46,7 +46,7 @@ class api0_GetsuggestClass {
   $dict = $getParms->dict;
   dbgprint($dbg,"getsuggestClass: call Dal($dict)\n");
   $dal = new Dal($dict);
-  $maxlike=200000;
+  $maxlike=1000;
   $max = $maxlike;
   $matches=array();
   $nmatches=0;

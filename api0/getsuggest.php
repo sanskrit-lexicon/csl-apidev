@@ -21,7 +21,8 @@ try {
  // H3636 A10: data anomalies now throw; serve a truthful 500 envelope.
  http_response_code(500);
  header('content-type: application/json; charset=utf-8');
- echo json_encode(array('status' => 500, 'error' => $e->getMessage()));
+ error_log('api0/getsuggest error: ' . $e->getMessage());
+ echo json_encode(array('status' => 500, 'error' => 'internal server error'));
  return;
 }
 $result = $temp->result;
@@ -34,7 +35,8 @@ if (isset($result['status']) && $result['status'] != 200) {
  http_response_code(404);
 }
 if (! isset($_REQUEST['pretty'])){
- $json = json_encode($result);
+ header('content-type: application/json; charset=utf-8');
+ $json = json_encode($result, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
  echo $json;
 }else {
  // H1523: pretty mode emits HTML; escape request/errorinfo/matches.

@@ -13,9 +13,7 @@ ini_set('log_errors', '1');
 //getword_xml.php
 // Retrieves info for a given headword; retrieves from web/sqlite/<dict>.xml
 
-if (isset($_GET['callback'])) {
- header('content-type: application/json; charset=utf-8');
-}
+header('content-type: application/json; charset=utf-8');
 header("Access-Control-Allow-Origin: *");
 require_once("getwordXmlClass.php");
 require_once(__DIR__ . '/jsonp_callback_guard.php');
@@ -28,7 +26,8 @@ function getwordXmlCall() {
    // 500 envelope instead of a blank HTTP 200.
    http_response_code(500);
    header('content-type: application/json; charset=utf-8');
-   echo json_encode(array('status' => 500, 'error' => $e->getMessage()));
+   error_log('getword_xml error: ' . $e->getMessage());
+   echo json_encode(array('status' => 500, 'error' => 'internal server error'));
    return;
   }
   $json = $temp->json;

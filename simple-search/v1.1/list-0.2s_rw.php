@@ -473,12 +473,12 @@ changeActions();  // initialize now that #dict is set.
  phpinit = function() {
   var names = ['key','dict','input','input_simple','output','accent'];
   var phpvals=[ // same order as names
-  "<?php echo $phpvals['key']?>",
-  "<?php echo $phpvals['dict']?>",
-  "<?php echo $phpvals['input']?>",
-  "<?php echo $phpvals['input_simple']?>",
-  "<?php echo $phpvals['output']?>",
-  "<?php echo $phpvals['accent']?>"];
+  <?php echo json_encode((string)$phpvals['key'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>,
+  <?php echo json_encode((string)$phpvals['dict'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>,
+  <?php echo json_encode((string)$phpvals['input'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>,
+  <?php echo json_encode((string)$phpvals['input_simple'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>,
+  <?php echo json_encode((string)$phpvals['output'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>,
+  <?php echo json_encode((string)$phpvals['accent'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>];
   var i,name,phpval;
   for(i=0;i<names.length;i++) {
    phpinit_helper(names[i],phpvals[i]);

@@ -7,7 +7,9 @@ name: Dependabot auto-merge
 #   steps.meta.outputs.update-type != 'version-update:semver-major'
 # Deployed by /cologne-dependabot-automerge-all.
 
-on: pull_request
+on:
+  pull_request:
+    branches: [main]
 
 permissions:
   contents: write
@@ -17,7 +19,10 @@ jobs:
   dependabot:
     name: Auto-merge Dependabot PRs
     runs-on: ubuntu-latest
-    if: ${{ github.actor == 'dependabot[bot]' }}
+    if: >-
+      ${{ github.actor == 'dependabot[bot]'
+          && github.event.pull_request.user.login == 'dependabot[bot]'
+          && github.event.pull_request.head.repo.full_name == github.repository }}
     steps:
       - name: Fetch Dependabot metadata
         id: meta
@@ -25,14 +30,16 @@ jobs:
         with:
           github-token: "${{ secrets.GITHUB_TOKEN }}"
 
-      - name: Approve the PR
+      - name: Approve the PR (non-major only)
+        if: steps.meta.outputs.update-type != 'version-update:semver-major'
         run: gh pr review --approve "$PR_URL" || true
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Enable auto-merge (falls back to a direct squash-merge where no required checks exist)
-        run: gh pr merge --auto --squash "$PR_URL" || gh pr merge --squash "$PR_URL"
+      - name: Enable auto-merge (non-major only; never bypass required checks)
+        if: steps.meta.outputs.update-type != 'version-update:semver-major'
+        run: gh pr merge --auto --squash "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

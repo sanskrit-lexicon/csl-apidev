@@ -1,4 +1,5 @@
 <?php
+if (PHP_SAPI !== 'cli') { http_response_code(403); exit("CLI only\n"); }
  $_REQUEST['input']='simple';
  $_REQUEST['output']='slp1';
  $_REQUEST['accent']='no';
