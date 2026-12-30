@@ -32,7 +32,7 @@ class Dal {
   }
   $this->dbname = $dbname;
   $this->dictinfo = ($this->dict !== '') ? new DictInfo($this->dict) : new DictInfo('');
-  $sqlitedir = ($this->dict !== '' && $this->dictinfo->dictstatus === 200) ? $this->dictinfo->sqlitedir : '';
+  $sqlitedir = ($this->dict !== '' && (!property_exists($this->dictinfo, 'dictstatus') || $this->dictinfo->dictstatus === 200)) ? $this->dictinfo->sqlitedir : '';
   if (isset($_REQUEST['dev']) && ($_REQUEST['dev'] == 'yes')) {
    $this->devFlag = True;
   }else {

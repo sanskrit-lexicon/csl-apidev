@@ -371,7 +371,7 @@ public function __construct($key,$string_or_array,$filterin,$dict) {
      }
    } else if (in_array($this->dict,array("abch", "acph", "acsj", "nmmb"))) {
     if (isset($attribs['style'])) {
-    $style=$attribs['style'];
+    $style=$this->htmlspecial($attribs['style']);
     $ans = "<div style='$style'>";
     } else {
      $ans = "<div>";
@@ -449,19 +449,21 @@ public function __construct($key,$string_or_array,$filterin,$dict) {
   } else if ($el == "graverse") {
    $this->row .= "<span style='font-size:smaller; font-weight:100'>";
   } else if ($el == "gralink") {
-    // H1523: escape href after read (quotes/& break single-quoted attrs)
-    $href = $this->htmlspecial($attribs['href']);
+    // H1523 + scheme allowlist: escape href and block javascript:/data:/vbscript:
+    $href_raw = trim($attribs['href']);
+    $href = $this->is_safe_url($href_raw) ? $this->htmlspecial($href_raw) : '#';
     $tooltip = $this->htmlspecial($attribs['n']);
     $style = 'text-decoration: none; border-bottom: 1px dotted #000;';
     $this->row .= "<a href='$href' title='$tooltip' style='$style' target='_rvlink'>";
   } else if ($el == "lanlink") {
-    $href = $attribs['href'];
+    $href_raw = $attribs['href'];
     # A work around.  Instead of real url parameter ('&page=...'),
     # we have, in basicadjust, put '_page=...'.  change back to '&page'
-    $href = preg_replace('|_page|','&page',$href);
+    $href_raw = preg_replace('|_page|','&page',$href_raw);
     # next so line number will appear in url of displayed page.
-    $href = preg_replace('|_line|','&line',$href);
-    $href = $this->htmlspecial($href); // H1523: after _page/_line expansion
+    $href_raw = preg_replace('|_line|','&line',$href_raw);
+    $href_raw = trim($href_raw);
+    $href = $this->is_safe_url($href_raw) ? $this->htmlspecial($href_raw) : '#';
     $tooltip = $this->htmlspecial($attribs['n']);
     $target = $this->htmlspecial($attribs['target']);
     $this->row .= "<a href='$href' title='$tooltip' target='$target'>";
@@ -549,7 +551,8 @@ public function __construct($key,$string_or_array,$filterin,$dict) {
      // a language.
     }else {
      # put a placeholder where the greek, arabic, etc. needs to be provided.
-     $this->row .= " ($n) ";
+     $n_esc = $this->htmlspecial($n);
+     $this->row .= " ($n_esc) ";
     }
   } else if ($el == "lb") {
     $this->row .= "<br/>";
@@ -561,7 +564,8 @@ public function __construct($key,$string_or_array,$filterin,$dict) {
      $this->row .= "<br/>";
     }
    }
-   $this->row .= "<strong>(C$n)</strong>"; // any dictionary
+   $n_esc = $this->htmlspecial($n);
+   $this->row .= "<strong>(C$n_esc)</strong>"; // any dictionary
   } else if ($el == "edit"){ // vcp
     // no display
   } else if ($el == "ls") {
@@ -642,13 +646,15 @@ public function __construct($key,$string_or_array,$filterin,$dict) {
   } else if ($el == "vlex"){ // no display
   } else if ($el == "mark"){ 
    // skd. n = H,P
-   $n = $attribs['n'];
+   $n = $this->htmlspecial($attribs['n']);
    $this->row .= "<strong>($n) </strong>";
   // } else if ( ($el == "pic")&&($this->dict == "ben")) {
   } else if ($el == "pic") {
-   $filename = $attribs['name'];
-   $path = "../../web/images/$filename";
-   $this->row .= "<img src='$path'/>";   
+   $filename = basename($attribs['name']);
+   if (preg_match('/^[A-Za-z0-9._-]+$/', $filename)) {
+    $path = $this->htmlspecial("../../web/images/$filename");
+    $this->row .= "<img src='$path'/>";
+   }   
   } else if ($el == "note") {
    // no action currently. For krm.   
   } else if ($el == "Poem") {
@@ -680,7 +686,7 @@ public function __construct($key,$string_or_array,$filterin,$dict) {
    }
   } else if ($el == "arab") {
    if (isset($attribs['lang'])) {
-    $lang = $attribs['lang'];
+    $lang = $this->htmlspecial($attribs['lang']);
     $this->row .= "<span style='color: brown;' title='Arabic script, $lang language'>";
    } else {
     $this->row .= "<span style='color: brown;' title='Arabic language'>";
@@ -690,18 +696,33 @@ public function __construct($key,$string_or_array,$filterin,$dict) {
   } else if ($el == "mong") {
    $this->row .= "<span style='color: brown;' title='Mongolian language'>";
   } else {
-    // $el unrecognized
-   // $this->row .= "<br/>&lt;$el&gt;";
-   $a = array();
-   foreach($attribs as $key=>$value) {
-    $a[] = "$key='$value'";
-   }
-   $astring = join(" ",$a);
+    // $el unrecognized: only emit safe formatting/link tags with escaped attributes
+   $safe_els = array('a','abbr','b','br','div','em','i','li','ol','p','small','span','strong','sub','sup','table','td','th','tr','u','ul');
+   if (in_array(strtolower($el), $safe_els, true)) {
+    $a = array();
+    foreach($attribs as $key=>$value) {
+     if (!preg_match('/^[A-Za-z][A-Za-z0-9:_-]*$/', $key)) {
+      continue;
+     }
+     if (stripos($key, 'on') === 0) {
+      continue;
+     }
+     if (strtolower($key) === 'href' && !$this->is_safe_url($value)) {
+      continue;
+     }
+     $v_esc = $this->htmlspecial($value);
+     $a[] = "$key='$v_esc'";
+    }
+    $astring = join(" ",$a);
     if ($astring !== "") {
      $this->row .= "<$el $astring>";
     } else {
      $this->row .= "<$el>";
     }
+   } else {
+    $el_esc = $this->htmlspecial($el);
+    $this->row .= "&lt;$el_esc&gt;";
+   }
   }
 
   $this->parentEl = $el;  // used by chrhndl
@@ -774,7 +795,13 @@ public function __construct($key,$string_or_array,$filterin,$dict) {
                        "body"))) {
     // nothing 
   } else {
-   $this->row .= "</$el>";
+   $safe_els = array('a','abbr','b','br','div','em','i','li','ol','p','small','span','strong','sub','sup','table','td','th','tr','u','ul');
+   if (in_array(strtolower($el), $safe_els, true)) {
+    $this->row .= "</$el>";
+   } else {
+    $el_esc = $this->htmlspecial($el);
+    $this->row .= "&lt;/$el_esc&gt;";
+   }
  }
 }
 
@@ -824,30 +851,36 @@ public function __construct($key,$string_or_array,$filterin,$dict) {
    $serve = $this->serve;
    $dict = $this->dict;
    $dictup = strtoupper($dict);
-   $args = "dict=$dict&page=$page";
+   $args = "dict=" . rawurlencode($dict) . "&page=" . rawurlencode($page);
    $style = "";
    // H1523: escape full href (dict/page from data can break single-quoted attrs)
    $href = $this->htmlspecial("$serve?$args");
    $title = $this->htmlspecial("page $page");
-   $link = "<a href='$href' target='_$dictup' title='$title'>$col</a>";
+   $target_esc = $this->htmlspecial("_$dictup");
+   $col_esc = $this->htmlspecial($col);
+   $link = "<a href='$href' target='$target_esc' title='$title'>$col_esc</a>";
    // $this->row .= "<span style='$style'>$ans</span>";
    $this->row .= "<span style='$style'> $link</span>";
   } else if ($this->parentEl == "L") {
    // 10-30-2023 Believed to be unused - handled in dispitem.php
    $style = "font-size:normal; color:rgb(160,160,160);";
-   $this->row1 .= "<span style='$style'> [Cologne record ID=$data]</span>";
+   $data_esc = htmlspecialchars($data, ENT_QUOTES, 'UTF-8');
+   $this->row1 .= "<span style='$style'> [Cologne record ID=$data_esc]</span>";
   } else if ($this->parentEl == "L1") {
     // only applies to MW. L1 tag generated in basicadjust.
     // This code is not used -- somehow over-riddenn by dispitem.php
    
    // $style = "font-size:normal; color:rgb(160,160,160);";
    //$this->row .= "<span class='lnum' style='$style'> [ID=$data]</span>";
-   $this->row .= $data;
+   $this->row .= htmlspecialchars($data, ENT_QUOTES, 'UTF-8');
   } else if ($this->parentEl == 's') {
-   $this->row .= "<span class='$sdata'><SA>$data</SA></span>";
+   // ENT_NOQUOTES escapes <, >, & while preserving SLP1 avagraha (') for transcoding
+   $data_sa = htmlspecialchars($data, ENT_NOQUOTES, 'UTF-8');
+   $this->row .= "<span class='$sdata'><SA>$data_sa</SA></span>";
   } else if ($this->inSanskrit) {
    // probably not needed
-   $this->row .= "<span class='$sdata'><SA>$data</SA></span>";
+   $data_sa = htmlspecialchars($data, ENT_NOQUOTES, 'UTF-8');
+   $this->row .= "<span class='$sdata'><SA>$data_sa</SA></span>";
   } else if ($this->parentEl == "hom") {
    /* for some dictionaries, show hom elements
    if (in_array($this->dict,array('mw','pwkvn','md','gra'))) {
@@ -855,37 +888,56 @@ public function __construct($key,$string_or_array,$filterin,$dict) {
    }
    10-31-2023. For ALL dictionaries, show hom element
    */
-    $this->row .= "<span class='hom' title='Homonym'>$data</span>";
+    $data_esc = htmlspecialchars($data, ENT_QUOTES, 'UTF-8');
+    $this->row .= "<span class='hom' title='Homonym'>$data_esc</span>";
   } else if ($this->parentEl == 'div') { 
-   $this->row .= $data;
+   $this->row .= htmlspecialchars($data, ENT_QUOTES, 'UTF-8');
   } else if ($this->parentEl == 'pb') { 
    if (in_array($this->dict,array("bur","stc"))) {
     # do nothing
    }else {
-    $this->row .= $data;
+    $this->row .= htmlspecialchars($data, ENT_QUOTES, 'UTF-8');
    }
   } else if ($this->parentEl == "alt") {
-   $this->row .= $data ;
+   $this->row .= htmlspecialchars($data, ENT_QUOTES, 'UTF-8');
   } else if ($this->parentEl == "lang") {
    // Greek typically uncoded
    //$data = $data . ' (greek)';
+   $data_esc = htmlspecialchars($data, ENT_QUOTES, 'UTF-8');
    if ($this->dict == "mw") {
-    $this->row .= "<i>$data</i>"; # Greek italic for MW
+    $this->row .= "<i>$data_esc</i>"; # Greek italic for MW
    } else {
-    $this->row .= $data;
+    $this->row .= $data_esc;
    }
   } else if ($this->parentEl == "ab") {
-   $this->row .= "$data";
+   $this->row .= htmlspecialchars($data, ENT_QUOTES, 'UTF-8');
   }else if ($this->parentEl == "ls") { 
-   $this->row .= $data;
+   $this->row .= htmlspecialchars($data, ENT_QUOTES, 'UTF-8');
   } else if ($this->parentEl == "type") {
     // 08-07-2020: Which dictionaries have 'type' tag?  SCH?
     // prepend to $row1, so it precedes key2
-    $this->row1 = "<strong>$data</strong> " . $this->row1;
+    $data_esc = htmlspecialchars($data, ENT_QUOTES, 'UTF-8');
+    $this->row1 = "<strong>$data_esc</strong> " . $this->row1;
   } else { // Arbitrary other text
-   $this->row .= $data;
+   $this->row .= htmlspecialchars($data, ENT_QUOTES, 'UTF-8');
    dbgprint($this->dbg,"chrhdl: data = $data, parentEl = {$this->parentEl}\n");
   }
+}
+public function is_safe_url($url) {
+ $u = trim((string)$url);
+ if ($u === '') {
+  return false;
+ }
+ // Strip ASCII control characters and whitespace before scheme inspection
+ $u_check = preg_replace('/[\x00-\x20]+/', '', $u);
+ if (preg_match('#^(https?://|/|\./|\.\./|\#)#i', $u_check)) {
+  return true;
+ }
+ // Relative path without a scheme prefix (no colon before first / ? #)
+ if (!preg_match('#^[^/?#]*:#', $u_check)) {
+  return true;
+ }
+ return false;
 }
 public function htmlspecial($text) {
  /* H1523: escape dynamic attribute values for single-quoted HTML attrs.
@@ -935,15 +987,17 @@ public function getHrefPage($data) {
   $page = $lnum; # this may be dictionary specific.
   if ($ans == "") {
    $dict = $this->dict;
-   $args = "dict=$dict&page=$page";
+   $args = "dict=" . rawurlencode($dict) . "&page=" . rawurlencode($page);
    #$ans = "<a href='$serve?$args' target='_Blank'>$lnum</a>";
    $dictup = strtoupper($dict);
    $style = "color:rgb(130,130,130);";
    // H1523: escape href attr built from dict/page
    $href = $this->htmlspecial("$serve?$args");
-   $ans = "<a href='$href' target='_$dictup' style='$style'>$lnum</a>";
+   $target_esc = $this->htmlspecial("_$dictup");
+   $lnum_esc = $this->htmlspecial($lnum);
+   $ans = "<a href='$href' target='$target_esc' style='$style'>$lnum_esc</a>";
   }else {
-   $ans .= ",$lnum";
+   $ans .= "," . $this->htmlspecial($lnum);
   }
  }
  return $ans;
@@ -994,7 +1048,7 @@ public function mw_extra_line($line) {
   foreach ($results as $rec) {
    list($whitkey,$whitpage) = preg_split("|,|",$rec);
    // H1523: escape Whitney page href (page token from <info whitneyroots>)
-   $href = $this->htmlspecial("$href0" . "?page=$whitpage");
+   $href = $this->htmlspecial("$href0" . "?page=" . rawurlencode($whitpage));
    $whitkey1 = $whitkey; 
    $whitkey2 = "";
    if (preg_match('|^([^1-9]*)([1-9]*)$|',$whitkey,$matches)) {
@@ -1002,7 +1056,9 @@ public function mw_extra_line($line) {
     $whitkey2 = $matches[2];
    }
    $sdata = $this->sdata;
-   $elt = "<a href='$href' target='_Whitney'><span class='$sdata'><SA>$whitkey1</SA></span>$whitkey2</a>";
+   $wk1_esc = htmlspecialchars($whitkey1, ENT_NOQUOTES, 'UTF-8');
+   $wk2_esc = $this->htmlspecial($whitkey2);
+   $elt = "<a href='$href' target='_Whitney'><span class='$sdata'><SA>$wk1_esc</SA></span>$wk2_esc</a>";
    $elts[] = $elt;
   }
   $ans1a = join(", ",$elts);
@@ -1021,8 +1077,9 @@ public function mw_extra_line($line) {
    // our links require the section
    list($westsection,$westrootnum) = preg_split("|[.]|",$westsutra);
    // H1523: escape Westergaard section href
-   $href = $this->htmlspecial("$href0" . "?section=$westsection");
-   $elt = "<a href='$href' target='_Westergaard'>$westsutra</a>";
+   $href = $this->htmlspecial("$href0" . "?section=" . rawurlencode($westsection));
+   $ws_esc = $this->htmlspecial($westsutra);
+   $elt = "<a href='$href' target='_Westergaard'>$ws_esc</a>";
    $elts[] = $elt;
   }
   $ans2a = join(", ",$elts);
