@@ -26,7 +26,7 @@ class SaltMultidictClass {
 
     $json_flags = JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT;
 
-    $keyin = isset($_REQUEST['key']) ? $_REQUEST['key'] : '';
+    $keyin = (isset($_REQUEST['key']) && is_string($_REQUEST['key'])) ? mb_substr($_REQUEST['key'], 0, 200, 'UTF-8') : '';
     if ($keyin === '') {
       http_response_code(400);
       $this->json = json_encode(array('error' => "Missing parameter: 'key'"), $json_flags);
@@ -51,6 +51,7 @@ class SaltMultidictClass {
     }
 
     // Resolve headword to dictionaries via Dalglob (keydoc_glob1)
+    unset($_REQUEST['transLit'], $_GET['transLit']);
     $_REQUEST['dbglob'] = 'keydoc_glob1';
     $_REQUEST['key'] = $slp1;
     $_REQUEST['input'] = 'slp1';

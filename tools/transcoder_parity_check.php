@@ -1,4 +1,5 @@
 <?php
+if (PHP_SAPI !== 'cli') { http_response_code(403); exit; }
 /**
  * Round-trip and XML-vs-compiled-cache parity check for utilities/transcoder.php.
  * Covers slp1, iast/roman, deva, hk, velthuis, and itrans.

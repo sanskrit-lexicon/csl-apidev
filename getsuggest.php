@@ -22,7 +22,8 @@ function getsuggestCall() {
  } catch (Throwable $e) {
   // H3636 A10: data anomalies now throw; serve a truthful 500 envelope.
   http_response_code(500);
-  echo json_encode(array('status' => 500, 'error' => $e->getMessage()));
+  error_log('getsuggest error: ' . $e->getMessage());
+  echo json_encode(array('status' => 500, 'error' => 'internal error'));
   return;
  }
  $json = $temp->json;

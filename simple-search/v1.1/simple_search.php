@@ -511,8 +511,8 @@ class Simple_Search{
    return true;
   }
   try {
-   $sql = "SELECT * from hwnorm1c where key LIKE '$word%' LIMIT 1;";
-   $matches = $this->dalnorm->get($sql);
+   $sql = "SELECT * from hwnorm1c where key LIKE :pat LIMIT 1;";
+   $matches = $this->dalnorm->get($sql, array(':pat' => (string)$word . '%'));
    $nmatches = count($matches);
    if ($nmatches == 0) {
     return false;

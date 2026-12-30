@@ -40,7 +40,10 @@ dbgprint($dbg,"Entering getword_list_1.0.php 4\n");
 // dictionary
 $dict = $getParms->dict;
 dbgprint($dbg,"getword_list_1.0.php: dict=$dict\n");
-$dal = new Dal($dict);
+if ($getParms->status !== 200) {
+ $ans = array('status' => $getParms->status, 'dict' => $dict, 'error' => 'Invalid dictionary');
+ return $ans;
+}
 // WARNING: the relative path to sanhw1 is sensitive to location of
 //   this file.
 $dirpfx = get_parent_dirpfx("simple-search");

@@ -25,7 +25,8 @@ function listhierCall() {
    // truthful 404 envelope instead of a blank HTTP 200.
    http_response_code(404);
    header('content-type: text/html; charset=utf-8');
-   echo "<p>listhier error: " . htmlspecialchars($e->getMessage(), ENT_QUOTES) . "</p>";
+   error_log("listhier error: " . $e->getMessage());
+   echo "<p>listhier error: record not found</p>";
    return;
   }
   $table1 = $temp->table1;

@@ -2,6 +2,8 @@
 require_once(__DIR__ . '/../security_headers.php');
 // Exclude WARNING messages also, to solve Peter Scharf Mac version.
 error_reporting(E_ALL & ~E_NOTICE & ~E_WARNING);
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
 /* app/entry.php -- server-rendered stacked headword permalink (H227 P0).
 
    The crawlable counterpart to app/index.php: where index.php fetches
@@ -50,7 +52,7 @@ function get_str($name) {
 $SCHEMES = array('slp1','iast','hk','deva','velthuis','itrans','roman');
 $fixtures = (get_str('fixtures') === '1');
 
-$keyin = get_str('key');
+$keyin = mb_substr(get_str('key'), 0, 200, 'UTF-8');
 // Same invalid-character strip as Parm::init_inputs_key().
 $keyin = str_replace(array('$','#','<','>','=','(',')','"',"'",'\\'), '', $keyin);
 $input = strtolower(get_str('input'));
@@ -63,7 +65,8 @@ if (!in_array($input, $SCHEMES)) {
 $dictparam = strtolower(get_str('dict'));
 if ($dictparam !== '' && !isset($APP_DICTMETA[$dictparam])) { $dictparam = ''; }
 
-$slp1 = ($keyin === '') ? '' : transcoder_processString($keyin, $input, 'slp1');
+$tx_input = ($input === 'iast') ? 'roman' : $input;
+$slp1 = ($keyin === '') ? '' : transcoder_processString($keyin, $tx_input, 'slp1');
 // SLP1 keys are pure ASCII; anything else survived transcoding un-normalized.
 if (!preg_match('/^[a-zA-Z]+[0-9]*$/', $slp1)) { $slp1 = ''; }
 
@@ -78,10 +81,9 @@ $deva = $slp1 === '' ? '' : transcoder_processString($slp1, 'slp1', 'deva');
 function entry_base_url() {
  if (defined('ENTRY_CANONICAL_BASE')) { return ENTRY_CANONICAL_BASE; }
  $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
- $host = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : 'www.sanskrit-lexicon.uni-koeln.de';
- if (!preg_match('/^[A-Za-z0-9.\-]+(:[0-9]+)?$/', $host)) {
-  $host = 'www.sanskrit-lexicon.uni-koeln.de'; // Host-header injection guard
- }
+ $allowed_hosts = array('sanskrit-lexicon.uni-koeln.de', 'www.sanskrit-lexicon.uni-koeln.de');
+ $raw_host = isset($_SERVER['HTTP_HOST']) ? strtolower(preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'])) : '';
+ $host = in_array($raw_host, $allowed_hosts, true) ? $raw_host : 'www.sanskrit-lexicon.uni-koeln.de';
  $dir = str_replace('\\', '/', dirname(isset($_SERVER['SCRIPT_NAME']) ? $_SERVER['SCRIPT_NAME'] : '/app/entry.php'));
  return ($https ? 'https' : 'http') . '://' . $host . rtrim($dir, '/');
 }

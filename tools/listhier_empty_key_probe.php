@@ -1,5 +1,6 @@
 #!/usr/bin/env php
 <?php
+if (PHP_SAPI !== 'cli') { http_response_code(403); exit; }
 /* tools/listhier_empty_key_probe.php
  H3853 (csl-apidev#153) regression probe.
 
