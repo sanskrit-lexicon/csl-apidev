@@ -113,7 +113,7 @@ $(document).ready(function() {
        let dockeystr = dockeys.join(" ");
        let parm = dict + " " + dockeystr;
        let button = "<button onclick='getdataForkeyDict(\"" + cslEscJsDq(parm) + "\")'>" + cslEscHtml(dict) + "</button>";
-       let ans = button + "  " + dockeystr + "<br/>";
+       let ans = button + "  " + cslEscHtml(dockeystr) + "<br/>";
        return ans;
      };
      a = dictdata.map(f);
@@ -154,7 +154,7 @@ getdataForkeyDict = function(parmstr) {
    key:key,
    url:getdataForkeyDict_url(key,dict),
    status: 404,  // initially unavailable
-   result: `<p>Result not available for ${key}</p>`
+   result: `<p>Result not available for ${cslEscHtml(key)}</p>`
   }; // result
   resultarr[i] = result;
  }

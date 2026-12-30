@@ -26,6 +26,9 @@ class ListhierClass {
 
    $dbg=false;
    $dict = $getParms->dict;
+   if ($getParms->status !== 200) {
+    throw new RuntimeException("listhier: invalid dictionary");
+   }
    $dal = new Dal($dict);
    $key = $getParms->key;
    // H3853: an empty/whitespace key (bad transcode, junk query) can never
@@ -33,7 +36,7 @@ class ListhierClass {
    if ($lnumin === null || $lnumin === "") {
     $key = trim((string)$key);
     if ($key === "") {
-     throw new RuntimeException("listhier: empty key (dict $dict)");
+     throw new RuntimeException("listhier: empty key");
     }
    }
 
@@ -44,7 +47,7 @@ class ListhierClass {
     dbgprint($dbg,"<p>listhier problem. lnum=$lnumin</p>\n");
     dbgprint($dbg,"<p>dict=$dict, ('" . $dal->dict . "')</p>\n");
     // H3636 A10: fail loud with an envelope instead of a blank HTTP 200.
-    throw new RuntimeException("listhier: no record for lnum $lnumin (dict $dict)");
+    throw new RuntimeException("listhier: no record for lnum");
    }
    list($key1,$lnum1,$data1) = $matches[0];
   }else { // use 'key'
@@ -52,7 +55,7 @@ class ListhierClass {
    // H3636 A9: guard the empty-match destructure (missing/empty sqlite or
    // unknown key) instead of an undefined-offset fatal.
    if (count($matches) == 0) {
-    throw new RuntimeException("listhier: no record for key $key (dict $dict)");
+    throw new RuntimeException("listhier: no record for key");
    }
    list($key1,$lnum1,$data1) = $matches[0];
   }
@@ -217,9 +220,9 @@ class ListhierClass {
   if ($nmatches != 1) {
    $key1 = $key;
    $nmatches=0;
-   $n1 = strlen($key1);
+   $n1 = min(64, mb_strlen($key1, 'UTF-8'));
    while (($nmatches == 0) && ($n1 > 0)) {
-    $key2 = substr($key1,0,$n1);
+    $key2 = mb_substr($key1, 0, $n1, 'UTF-8');
     $matches = $this->list1b($key2,$dal);
     $nmatches = count($matches);
     if ($nmatches == 0) {$n1--;}
@@ -241,7 +244,7 @@ class ListhierClass {
    // Previously this returned an empty array whose destructure produced
    // empty-key rows with dead onclick links (issue #153).
    if (count($matches) == 0) {
-    throw new RuntimeException("listhier: no record for key $key");
+    throw new RuntimeException("listhier: no record for key");
    }
    dbgprint($dbg,"Listhier match_key chk2: $key, $nmatches\n");
    return $matches;

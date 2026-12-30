@@ -1,20 +1,17 @@
-# coding=utf-8
 """api_trial1.py  
    gets data by call to getword_xml.php
    Changed tab in api_trial.py to space here 
 """
-from __future__ import print_function
 import os
-import sys
-#import sqlite3
-import json
 import re
-from indic_transliteration import sanscript
 import xml.etree.ElementTree as ET
-from flask import Flask, jsonify
-from flask_restplus import Api, Resource, reqparse
-from flask_cors import CORS
+
 import requests
+from flask import Flask, jsonify
+from flask_cors import CORS
+from flask_restplus import Api, Resource, reqparse
+from indic_transliteration import sanscript
+
 """
 try:
  from HTMLParser import HTMLParser
@@ -28,7 +25,7 @@ app.config['JSON_AS_ASCII'] = False
 app.config.SWAGGER_UI_REQUEST_DURATION = True
 CORS(app)
 apiversion = 'v0.0.1'
-api = Api(app, version=apiversion, title=u'Cologne Sanskrit-lexicon API', description='Provides APIs to Cologne Sanskrit lexica.')
+api = Api(app, version=apiversion, title='Cologne Sanskrit-lexicon API', description='Provides APIs to Cologne Sanskrit lexica.')
 
 
 # List of 34 open domain cologne dictionaries.
@@ -42,7 +39,7 @@ def unused_find_sqlite(dictionary):
  path = os.path.abspath(__file__)
  # If on Cologne server,
  if path.startswith('/nfs/'):
-  intermediate = os.path.join(dict.upper() + 'Scan', '2020', 'web', 'sqlite', dictionary + '.sqlite')
+  intermediate = os.path.join(dictionary.upper() + 'Scan', '2020', 'web', 'sqlite', dictionary + '.sqlite')
  else:
   intermediate = dictionary
  sqlitepath = os.path.join('..', intermediate, 'web', 'sqlite', dictionary + '.sqlite')
@@ -53,23 +50,21 @@ def unused_convert_sanskrit(text, inTran, outTran):
  """Return transliterated adjusted text."""
 
  text1 = ''
- counter = 0
  # Remove '<srs/>'
  text = text.replace('<srs/>', '')
  # Change the s tag to span.
- for i in re.split('<s>([^<]*)</s>', text):
+ for counter, i in enumerate(re.split('<s>([^<]*)</s>', text)):
   if counter % 2 == 0:
    text1 += i
   else:
    text1 += '<span class="s">' + sanscript.transliterate(i, 'slp1', outTran) + '</span>'
-  counter += 1
  # PE nesting of LB tag
  text1 = text1.replace('<div n="1"/>', 'emsp;<div n="1"></div>')
  text1 = text1.replace('<div n="2"/>', 'emsp;emsp;<div n="2"></div>')
  text1 = text1.replace('<div n="3"/>', 'emsp;emsp;emsp;<div n="3"></div>')
  text1 = text1.replace('<div n="4"/>', 'emsp;emsp;emsp;emsp;<div n="4"></div>')
  text1 = text1.replace('<div n="5"/>', 'emsp;emsp;emsp;emsp;emsp;<div n="5"></div>')
- text1 = re.sub('<div n="([^"]*)"/>', '<div n="\g<1>"></div>', text1)
+ text1 = re.sub('<div n="([^"]*)"/>', r'<div n="\g<1>"></div>', text1)
  text1 = text1.replace('<lb/>', '<br />')
  # AP90 compounds and meanings break
  text1 = text1.replace('<b>--', '<br /><b>--')
@@ -124,13 +119,10 @@ http://localhost/cologne/csl-apidev/getword_xml.php?dict=mw&key=guru
  #url = 'getword_xml.php'  # since api_trial1 is same place 
  dictlist = params['dictlist']
  payload = {}
- for k in params.keys():
+ for k in params:
   if k != 'dictlist':
    payload[k] = params[k]
- if 'input' in payload:
-  inTran = payload['input']
- else:
-  inTran = 'slp1'
+ inTran = payload.get('input', 'slp1')
  if 'output' in payload:
   outTran = payload['output']
   if payload['output'] == 'devanagari':
@@ -140,7 +132,9 @@ http://localhost/cologne/csl-apidev/getword_xml.php?dict=mw&key=guru
  for dictionary in dictlist:
   payload['dict'] = dictionary
   #print('payload=',payload)
-  r = requests.get(url,params = payload)
+  if dictionary not in cologne_dicts:
+   continue
+  r = requests.get(url, params=payload, timeout=10)
   #r.encoding='UTF-8'
   #jsonobj = json.loads(text)
   #print('status=',r.status_code,'text=',r.text)
@@ -177,20 +171,16 @@ This assumes regex uses two wildcards:
  url = 'http://localhost/cologne/csl-apidev/getword_xml.php'
  dictlist = params['dictlist']
  payload = {}
- for k in params.keys():
+ for k in params:
   if k != 'dictlist':
    payload[k] = params[k]
- if 'input' in payload:
-  inTran = payload['input']
- else:
-  inTran = 'slp1'
- if 'output' in payload:
-  outTran = payload['output']
- else:
-  outTran = 'slp1'
+ inTran = payload.get('input', 'slp1')
+ outTran = payload.get('output', 'slp1')
  for dictionary in dictlist:
   payload['dict'] = dictionary
-  r = requests.get(url,params = payload)
+  if dictionary not in cologne_dicts:
+   continue
+  r = requests.get(url, params=payload, timeout=10)
   #r.encoding='UTF-8'
   #jsonobj = json.loads(text)
   #print('status=',r.status_code,'text=',r.text)
@@ -349,5 +339,5 @@ class DRIO(Resource):
 
 
 if __name__ == "__main__":
- app.run(debug=True)
+ app.run(debug=os.environ.get('FLASK_DEBUG') == '1')
  

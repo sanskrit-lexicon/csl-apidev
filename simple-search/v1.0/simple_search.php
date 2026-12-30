@@ -77,7 +77,7 @@ class Simple_Search{
    // Now, the main step, use transition table to generate variants
    // keep track of unknown prefixes in $badprefs array
    $this->badprefs = [];
-   if ($alt != $keyin) {$this->doVariant("",$alt);} // 12-07-2020
+   if ($alt != $keyin && preg_match('/^[A-Za-z0-9]+$/', $alt)) {$this->doVariant("",$alt);} // 12-07-2020
    $this->doVariant("",$keyin);
   }
   // add grammar variants to searchdict. This may depend on dictionary.
@@ -404,8 +404,8 @@ class Simple_Search{
   }
   #dbgprint($this->dbg,"PRAMGA executed\n");
   try {
-   $sql = "SELECT * from hwnorm1c where key LIKE '$word%' LIMIT 1;";
-   $matches = $this->dalnorm->get($sql);
+   $sql = "SELECT * from hwnorm1c where key LIKE :pat LIMIT 1;";
+   $matches = $this->dalnorm->get($sql, array(':pat' => (string)$word . '%'));
    $nmatches = count($matches);
    #dbgprint($this->dbg,"$nmatches headwords start with $word\n");
    if ($nmatches == 0) {
@@ -429,7 +429,8 @@ class Simple_Search{
  // transcode Devanagari to HK
  $wordin1 = transcoder_processString($wordin,'deva','slp1');
  if ($wordin1 != $wordin) {
-  // $wordin has characters in the Devanagari character set
+  // Strip SQL/quote chars produced by transcoding (e.g. Devanagari avagraha U+093D -> "'").
+  $wordin1 = preg_replace('/[^A-Za-z0-9]/', '', $wordin1);
   // Further convert $wordin1 to HK transliteration (from slp1)
   $wordin1 =  transcoder_processString($wordin1,'slp1','hk');
   // Assume there is no mixture of Devanagari and IAST. Thus return

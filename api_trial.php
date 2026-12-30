@@ -28,7 +28,8 @@ function getapiCall($url) {
    // 500 envelope instead of a blank HTTP 200.
    http_response_code(500);
    header('content-type: application/json; charset=utf-8');
-   echo json_encode(array('status' => 500, 'error' => $e->getMessage()));
+   error_log('api_trial error: ' . $e->getMessage());
+   echo json_encode(array('status' => 500, 'error' => 'internal error'));
    return;
   }
   $ans = $temp->ans;

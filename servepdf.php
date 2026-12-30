@@ -33,7 +33,8 @@ function servepdfCall() {
    // H3636 A10: data anomalies now throw; serve a truthful 500 page.
    http_response_code(500);
    header('content-type: text/html; charset=utf-8');
-   echo "<p>servepdf error: " . htmlspecialchars($e->getMessage(), ENT_QUOTES) . "</p>";
+   error_log("servepdf error: " . $e->getMessage());
+   echo "<p>servepdf error: internal error</p>";
    return;
   }
   $table1 = $temp->html;

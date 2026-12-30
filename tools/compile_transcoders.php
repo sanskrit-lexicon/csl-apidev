@@ -1,4 +1,5 @@
 <?php
+if (PHP_SAPI !== 'cli') { http_response_code(403); exit; }
 /**
  * Compile utilities/transcoder/*.xml into static PHP array files under
  * utilities/transcoder/cache/*.php for OPcache sharing.

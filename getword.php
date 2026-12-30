@@ -26,7 +26,8 @@ function getwordCall() {
    // truthful 500 envelope instead of a blank HTTP 200.
    http_response_code(500);
    header('content-type: application/json; charset=utf-8');
-   echo json_encode(array('status' => 500, 'error' => $e->getMessage()));
+   error_log('getword error: ' . $e->getMessage());
+   echo json_encode(array('status' => 500, 'error' => 'internal error'));
    return;
   }
   $table1 = $temp->table1;

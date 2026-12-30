@@ -98,7 +98,7 @@
     event-handler attributes and script-scheme URLs. */
  var BAD_ENTRY_ELEMENTS = ['script', 'iframe', 'frame', 'frameset', 'object',
   'embed', 'applet', 'base', 'link', 'meta', 'noscript', 'svg', 'math',
-  'template'];
+  'template', 'style', 'form', 'xmp', 'noembed', 'noframes'];
  var URL_ATTRS = ['href', 'src', 'xlink:href', 'action', 'formaction',
   'poster', 'background', 'srcset'];
  function hasScriptScheme(value) {
@@ -106,7 +106,13 @@
   // check (jav&#x09;ascript:); collapse all whitespace/control chars first.
   var v = String(value).toLowerCase().replace(/[\s\x00-\x1f]+/g, '');
   return v.indexOf('javascript:') === 0 || v.indexOf('vbscript:') === 0 ||
-   v.indexOf('data:text/html') === 0;
+   v.indexOf('data:') === 0;
+ }
+ function hasUnsafeSrcset(value) {
+  return String(value).split(',').some(function (part) {
+   var url = part.trim().split(/\s+/)[0] || '';
+   return hasScriptScheme(url);
+  });
  }
  function sanitizeEntryHtml(html) {
   var tpl = document.createElement('template');
@@ -118,8 +124,9 @@
    var attrs = Array.prototype.slice.call(el.attributes); // snapshot: live list
    attrs.forEach(function (attr) {
     var name = attr.name.toLowerCase();
-    if (name.indexOf('on') === 0 ||
-     (URL_ATTRS.indexOf(name) !== -1 && hasScriptScheme(attr.value))) {
+    if (name.indexOf('on') === 0 || name === 'style' || name === 'id' || name === 'name' ||
+     (name === 'srcset' && hasUnsafeSrcset(attr.value)) ||
+     (URL_ATTRS.indexOf(name) !== -1 && name !== 'srcset' && hasScriptScheme(attr.value))) {
      el.removeAttribute(attr.name);
     }
    });

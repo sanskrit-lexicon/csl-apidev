@@ -48,7 +48,7 @@ class SaltUnionClass {
       return;
     }
 
-    $keyin = isset($_REQUEST['key']) ? trim((string)$_REQUEST['key']) : '';
+    $keyin = (isset($_REQUEST['key']) && is_string($_REQUEST['key'])) ? mb_substr(trim($_REQUEST['key']), 0, 200, 'UTF-8') : '';
     if ($keyin === '') {
       // ---- meta mode: the index itself IS the response envelope ------------
       $meta = file_get_contents($this->data_meta);

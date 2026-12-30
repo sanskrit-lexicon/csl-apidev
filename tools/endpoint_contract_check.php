@@ -1,4 +1,5 @@
 <?php
+if (PHP_SAPI !== 'cli') { http_response_code(403); exit; }
 /**
  * Runtime contract checks for core csl-apidev PHP modules (no live server required):
  *   1. Parm::withKey() parity and $_REQUEST immutability

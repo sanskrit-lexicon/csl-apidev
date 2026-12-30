@@ -13,13 +13,19 @@ class Dalnorm {
  public $dbg=false;
  public $status;
  public function __construct($dict,$path) {
-  $this->dict=strtolower($dict);
+  $this->dict=strtolower((string)$dict);
+  if (!preg_match('/^[a-z0-9_]+$/', $this->dict)) {
+   $this->file_db = null;
+   $this->status = false;
+   return;
+  }
   $this->path = $path;
   $this->sqlitefile = "$path/{$this->dict}.sqlite";
   // connection to sqlitefile
   try {
    $this->file_db = new PDO('sqlite:' .$this->sqlitefile);
    $this->file_db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+   $this->file_db->exec('PRAGMA query_only = ON;');
    #echo "Dal: opened " . $this->sqlitefile . "\n";
    $this->status=true;
   } catch (PDOException $e) {
@@ -39,13 +45,15 @@ class Dalnorm {
    $this->file_db_xml = null;  //ref: //php.net/manual/en/pdo.connections.php
   }
  }
- public function get($sql) {
+ public function get($sql, $params = array()) {
   $ansarr = array();
   if (!$this->file_db) {
    //if (True) {echo "file_db is null\n"; echo $this->sqlitefile."\n";}
    return $ansarr;
   }
-  $result = $this->file_db->query($sql);
+  $stmt = $this->file_db->prepare($sql);
+  $stmt->execute($params);
+  $result = $stmt;
   foreach($result as $m) {
    // hwnorm1c has only key and data, no lnum. We could return '0' for lnum?
    //$rec = array($m['key'],$m['lnum'],$m['data']);
@@ -57,8 +65,8 @@ class Dalnorm {
  }
  public function get1($key) {
   // Returns associative array for the records in dictionary with this key
-  $sql = "select * from {$this->dict} where key='$key'" ;
-  return $this->get($sql);
+  $sql = "select * from {$this->dict} where key = :key";
+  return $this->get($sql, array(':key' => (string)$key));
  }
  public function get1norm($key) {
   // normalize the key, then return data for the normalized key

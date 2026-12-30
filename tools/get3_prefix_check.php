@@ -1,4 +1,5 @@
 <?php
+if (PHP_SAPI !== 'cli') { http_response_code(403); exit; }
 // Dal::get3 prefix lookup: same first match as the old full-scan query, and
 // the query uses the index on key.  Usage: php tools/get3_prefix_check.php
 $tmp = sys_get_temp_dir() . '/get3_check_' . getmypid();

@@ -1,4 +1,5 @@
 <?php
+if (PHP_SAPI !== 'cli') { http_response_code(403); exit; }
 /* fork_sync_check.php — drift guard for the hand-synced fork files shared
    with csl-websanlexicon (readme1_websanlexicon.txt, docs/WEB_BACKEND_MANUAL.md §5).
 

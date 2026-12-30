@@ -1,4 +1,5 @@
 <?php
+if (PHP_SAPI !== 'cli') { http_response_code(403); exit; }
 // CLI harness: run ListhierClass against staged sqlite for a given key.
 // usage: php tools/listhier_harness.php <key>
 $key = isset($argv[1]) ? $argv[1] : 'gur';
