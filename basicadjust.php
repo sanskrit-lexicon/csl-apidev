@@ -397,8 +397,9 @@ class BasicAdjust {
   }
   //$tabid = 'code'; // pw, pwg, pwkvn
   $key = $matches[1];
-  $key1 = $key . '%';
-  $sql = "select * from $table where $fieldname LIKE :pat";
+  $key_esc = str_replace(array('\\', '%', '_'), array('\\\\', '\\%', '\\_'), $key);
+  $key1 = $key_esc . '%';
+  $sql = "select * from $table where $fieldname LIKE :pat ESCAPE '\\'";
   dbgprint($dbg,"ls_matchabbr: sql=$sql\n");
   // H3639 A14/W4: $key1 derives from <ls> XML bodies; bind the LIKE value
   // instead of interpolating it, and turn a failed lookup into "no match"
@@ -3592,7 +3593,7 @@ public function move_L_mw($line) {
   }
   //dbgprint(true,"basicadjust: revsup = '$revsup'\n");
   // remove L element
-  $line = preg_replace("|$Ltag|","",$line);
+  $line = str_replace($Ltag,"",$line);
   // construct L1 tag
   $L1tag = preg_replace("|L>|","L1>",$Ltag);
   // add in $revsup
@@ -3708,9 +3709,10 @@ public function htmlspecial($text) {
     $ansold = "<span style='text-decoration:line-through;'><span$cattr>$old_content</span></span>";
     
     $label_html = "[$label: ";
-    if ($href != "") {
-     // H1523: chg markup is final HTML (not gralink intermediate); escape href
-     $href_attr = htmlspecialchars($href, ENT_QUOTES);
+    if ($href != "" && preg_match('#^https?://#i', trim($href))) {
+     // chg markup is intermediate XML re-parsed by BasicDisplay; use htmlspecial()
+     // so single quotes become &#8217; instead of &#039; decoded back by xml_parse()
+     $href_attr = $this->htmlspecial(trim($href));
      $label_html = "<a href='$href_attr' target='_blank' style='color:red; text-decoration:none;'>$label_html</a>";
     }
 
@@ -3762,9 +3764,10 @@ public function htmlspecial($text) {
     $tooltip = $this->htmlspecial($tooltip);
 
     $label_html = "[$label: ";
-    if ($href != "") {
-     // H1523: chg markup is final HTML (not gralink intermediate); escape href
-     $href_attr = htmlspecialchars($href, ENT_QUOTES);
+    if ($href != "" && preg_match('#^https?://#i', trim($href))) {
+     // chg markup is intermediate XML re-parsed by BasicDisplay; use htmlspecial()
+     // so single quotes become &#8217; instead of &#039; decoded back by xml_parse()
+     $href_attr = $this->htmlspecial(trim($href));
      $label_html = "<a href='$href_attr' target='_blank' style='color:red; text-decoration:none;'>$label_html</a>";
     }
 
@@ -3916,8 +3919,8 @@ class BasicAdjustLexParser{
   $this->parents=array();
   $line1 = preg_replace("/&amp;/","<amp/>",$line); # 09-27-2018
   if (!xml_parse($p,$line1)) {
-   dbgprint(true,"BasicAdjustLexParser: xml parse error\n");
-   dbgprint(true,"line1=$line1\n");
+   dbgprint($this->dbg,"BasicAdjustLexParser: xml parse error\n");
+   dbgprint($this->dbg,"line1=$line1\n");
    $this->result = $line;
    $this->status = false;
    return;
@@ -3936,7 +3939,8 @@ class BasicAdjustLexParser{
    // output the element tag and its attributes
    $this->row .= "<$el";
    foreach($attribs as $name=>$value) {
-    $this->row .= " $name='$value'";
+    $value_esc = $this->basicadj->htmlspecial($value);
+    $this->row .= " $name='$value_esc'";
    }
    $this->row .= ">";
   }
@@ -3979,18 +3983,18 @@ class BasicAdjustLexParser{
     $tran = $this->basicadj->getABdata($data1);
    }
    dbgprint($this->dbg,"BasicAdjustLexParser. lex chrhndl. data=$data, tran=$tran\n");
+   $data_esc = $this->basicadj->htmlspecial($data);
    if ($tran == "")  {
     // No translation found
-    $this->row .= $data;
+    $this->row .= $data_esc;
    }else {
-    # convert special characters to html entities
-    # for instance, this handles cases when $tran has single (or double) quotes
-    $tran = htmlspecialchars($tran,ENT_QUOTES);  
-    $this->row .= "<ab n='$tran'>$data</ab>";
+    # Use htmlspecial() so BasicDisplay's xml_parse() cannot decode &#039; back to '
+    $tran = $this->basicadj->htmlspecial($tran);
+    $this->row .= "<ab n='$tran'>$data_esc</ab>";
    }
   }else {
-   // some other tag. just return $data unchanged
-   $this->row .= $data;
+   // some other tag. Escape XML-decoded characters for BasicDisplay's xml_parse()
+   $this->row .= $this->basicadj->htmlspecial($data);
    dbgprint($this->dbg,"BasicAdjustLexParser. lex chrhndl. parent={$this->parentEl}, data=$data\n");
   }
 
