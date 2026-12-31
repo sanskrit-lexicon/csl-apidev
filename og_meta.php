@@ -125,11 +125,18 @@ function og_meta_request_url() {
   return $site['url'];
  }
  $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
- $host = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : '';
- if ($host === '') {
-  return $site['url'];
+ $site_host = parse_url($site['url'], PHP_URL_HOST);
+ $allowed_hosts = array('sanskrit-lexicon.uni-koeln.de', 'www.sanskrit-lexicon.uni-koeln.de');
+ if ($site_host) {
+  $allowed_hosts[] = strtolower($site_host);
  }
- return $scheme . '://' . $host . $_SERVER['REQUEST_URI'];
+ $raw_host = isset($_SERVER['HTTP_HOST']) ? strtolower(preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'])) : '';
+ $host = in_array($raw_host, $allowed_hosts, true) ? $raw_host : ($site_host ? $site_host : 'www.sanskrit-lexicon.uni-koeln.de');
+ $req_uri = isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '/';
+ if ($req_uri === '' || $req_uri[0] !== '/' || strpos($req_uri, '//') === 0) {
+  $req_uri = '/';
+ }
+ return $scheme . '://' . $host . $req_uri;
 }
 
 function og_meta_description(array $row) {

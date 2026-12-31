@@ -114,7 +114,8 @@ public function getword_data_html_adapter($key,$lnum,$adjxml,$dict,$getParms,$xm
  // parse and the display silently degraded to stripped text. Surface the
  // failure to the caller (error envelope) instead of swallowing it.
  if ($display->status === false) {
-  throw new RuntimeException("BasicDisplay: XML parse failure for key $key (dict $dict)");
+  error_log("BasicDisplay: XML parse failure (dict=" . preg_replace('/[\x00-\x1f\x7f]/', '', (string)$dict) . ")");
+  throw new RuntimeException("BasicDisplay: XML parse failure");
  }
  $row1 = $display->row1;
  $row1x = $display->row1x; 
@@ -146,7 +147,8 @@ public function getword_data_html_adapter($key,$lnum,$adjxml,$dict,$getParms,$xm
    if(!preg_match('|>([^<]*?)</a>,(.*?)\]|',$info,$matches)) {
     dbgprint(false,"html ERROR 2: \n" . $info . "\n");
     // H3636 A10: fail loud with an envelope instead of a blank HTTP 200.
-    throw new RuntimeException("getword_data: malformed MW page-info: $info");
+    error_log("getword_data: malformed MW page-info (dict=" . preg_replace('/[\x00-\x1f\x7f]/', '', (string)$dict) . ")");
+    throw new RuntimeException("getword_data: malformed MW page-info");
    }
    $page=$matches[1];
    $col = $matches[2];
@@ -155,7 +157,8 @@ public function getword_data_html_adapter($key,$lnum,$adjxml,$dict,$getParms,$xm
    if(!preg_match('|>([^<]*?)</a>|',$info,$matches)) {
     dbgprint(false,"html ERROR 2: \n" . $info . "\n");
     // H3636 A10: fail loud with an envelope instead of a blank HTTP 200.
-    throw new RuntimeException("getword_data: malformed page-info: $info");
+    error_log("getword_data: malformed page-info (dict=" . preg_replace('/[\x00-\x1f\x7f]/', '', (string)$dict) . ")");
+    throw new RuntimeException("getword_data: malformed page-info");
    }
    $pageref=$matches[1];
   }
@@ -215,7 +218,8 @@ public function adjust_key2_mw($key2) {
   if (preg_match('|<|',$ans1)) {
    //dbgprint(false,"adjust_key2: $ans1\n");
    // H3636 A10: fail loud with an envelope instead of a blank HTTP 200.
-   throw new RuntimeException("adjust_key2_mw: leftover markup in key2: $ans1");
+   error_log("adjust_key2_mw: leftover markup in key2");
+   throw new RuntimeException("adjust_key2_mw: leftover markup in key2");
   }
   return $ans;
 }
