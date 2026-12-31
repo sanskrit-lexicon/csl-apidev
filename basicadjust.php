@@ -3668,7 +3668,7 @@ public function htmlspecial($text) {
   $href = ""; if (preg_match('/href="(.*?)"/', $attribs_str, $m)) { $href = $m[1]; }
   $note = ""; if (preg_match('/note="(.*?)"/', $attribs_str, $m)) { $note = $m[1]; }
 
-  dbgprint($dbg,"chg_markup_helper: type=$type, chgid=$chgid, src=$src\n  chgdata=$chgdata\n");
+  dbgprint($this->dbg,"chg_markup_helper: type=$type, chgid=$chgid, src=$src\n  chgdata=$chgdata\n");
   
   if (($type == 'chg') || ($type == 'add')) {
    if (preg_match('|<old>(.*?)</old> *<new>(.*?)</new>|',$chgdata,$matches1)) {
