@@ -32,11 +32,22 @@ function transcoder_fsm($from,$to) {
 // with a serialized-file fallback), so xml parsing happens at most
 // once per deploy per language pair instead of once per PHP request.
  global $transcoder_dir,$transcoder_fsmarr;
+ if (strpos($from, '..') !== false || strpos($to, '..') !== false ||
+     strpos($from, "\0") !== false || strpos($to, "\0") !== false) {
+  return;
+ }
  $fromto = $from . "_" . $to;
  if (isset($transcoder_fsmarr[$fromto])) {
   return;
  }
+ $base_dir = realpath($transcoder_dir);
  $filein = $transcoder_dir . "/" . $fromto . ".xml";
+ $real_file = realpath($filein);
+ if ($base_dir === false || $real_file === false ||
+     strpos($real_file, $base_dir . DIRECTORY_SEPARATOR) !== 0) {
+  error_log("transcoder: FSM XML missing or outside dir: " . preg_replace('/[\x00-\x1f\x7f]/', '', $fromto));
+  return;
+ }
  if (!file_exists($filein)) {
   // H3635 W11: a missing FSM XML is a deploy bug; log it instead of
   // silently skipping the FSM registration.
@@ -178,7 +189,7 @@ function transcoder_fsm_cache_get($fromto,$mtime) {
  $cachefile = $transcoder_dir . "/" . $key . ".ser";
  if (file_exists($cachefile)) {
   $data = @file_get_contents($cachefile);
-  $entry = ($data !== false) ? @unserialize($data) : false;
+  $entry = ($data !== false) ? @unserialize($data, array('allowed_classes' => false)) : false;
   if (is_array($entry) && isset($entry['mtime']) && $entry['mtime'] == $mtime) {
    if (function_exists('apcu_store')) {
     apcu_store($key,$entry);
@@ -499,9 +510,6 @@ function transcoder_standardize_filter($filter) {
   "HK" =>"hk",
   "ITRANS" => "itrans",
   "IT" => "itrans",
-  "HKT" => "hkt",
-  "HKT2HKT" => "hkt",
-  "TAMIL" => "tamil",
   "ROMAN" => "roman",
   "DEVA" => "deva"
  );
